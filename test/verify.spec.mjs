@@ -8,10 +8,11 @@ const watchErrors = (page) => {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => {
     // The document itself answers 404 on purpose; Chrome logs that as a failed resource.
-    if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(m.text());
+    if (m.type() === 'error' && !/status of (404|429)/.test(m.text())) errors.push(m.text());
   });
   page.on('response', (r) => {
-    if (r.status() >= 400 && r.request().resourceType() !== 'document') errors.push(`${r.status()} ${r.url()}`);
+    // 429 is the API's own rate limit doing its job when the whole suite runs from one address.
+    if (r.status() >= 400 && r.status() !== 429 && r.request().resourceType() !== 'document') errors.push(`${r.status()} ${r.url()}`);
   });
   return errors;
 };
@@ -182,4 +183,35 @@ test('toggles keep one name and report their state with aria-pressed', async ({ 
   await expect(s).toHaveAttribute('aria-pressed', 'true');
   await s.click();
   await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a postcard waits for review: the author sees it, the public list does not change', async ({ page }) => {
+  await page.route('**/api/notes', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"review":true}' })
+      : route.fulfill({ status: 200, contentType: 'application/json', body: '{"notes":[],"review":true}' }));
+  await page.goto('/prcing');
+  await expect(page.locator('#pc-text')).toBeDisabled();
+  await page.click('#bell');
+  await page.fill('#pc-text', 'The stamp album is worth a visit');
+  await page.click('#pc-send');
+  await expect(page.locator('.postcard--mine')).toContainText('The stamp album is worth a visit');
+  await expect(page.locator('#pc-status')).toContainText('Mothball reads every postcard');
+  await page.reload();
+  await expect(page.locator('.postcard--mine')).toHaveCount(1);
+  await expect(page.locator('.postcard--house')).toHaveCount(2);
+});
+
+test('a rude postcard never leaves the browser', async ({ page }) => {
+  let posted = 0;
+  await page.route('**/api/notes', (route) => {
+    if (route.request().method() === 'POST') posted++;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"notes":[],"review":true}' });
+  });
+  await page.goto('/prcing');
+  await page.click('#bell');
+  await page.fill('#pc-text', 'sh1t page, visit evil dot com');
+  await page.click('#pc-send');
+  await expect(page.locator('#pc-status')).toContainText('Kind words only');
+  expect(posted).toBe(0);
 });

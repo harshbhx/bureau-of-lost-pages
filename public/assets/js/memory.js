@@ -58,6 +58,12 @@ export const memory = {
     write();
     return m;
   },
+  /** Remember the visitor's own postcards (last 3) so they can see them while they wait for review. */
+  addNote(text) {
+    const m = read();
+    m.notes = [text, ...m.notes.filter((n) => n !== text)].slice(0, 3);
+    write();
+  },
   addStamp(id) {
     const m = read();
     if (!m.stamps.includes(id)) {
