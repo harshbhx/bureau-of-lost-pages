@@ -13,6 +13,9 @@
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1%20%C2%B7%20Durable%20Objects-f38020?logo=cloudflare&logoColor=white)
 ![No framework](https://img.shields.io/badge/framework-none-2a9d8f)
 ![a11y](https://img.shields.io/badge/axe-0%20violations-264653)
+![PageSpeed performance](https://img.shields.io/badge/PageSpeed%20performance-100-0cce6b?logo=lighthouse&logoColor=white)
+![PageSpeed accessibility](https://img.shields.io/badge/PageSpeed%20accessibility-100-0cce6b?logo=lighthouse&logoColor=white)
+![Best practices](https://img.shields.io/badge/best%20practices-96-0cce6b?logo=lighthouse&logoColor=white)
 ![License](https://img.shields.io/github/license/harshbhx/bureau-of-lost-pages)
 
 <img src="docs/media/demo.gif" alt="Typing /prcing: ring the bell, put the missing i back, lift the flap, deliver. The page lands on Postage rates." width="720">
@@ -30,6 +33,7 @@ When you type an address that doesn't exist, your letter comes back to the count
 - **Live:** https://bureau-of-lost-pages.creharsh.workers.dev · try [/prcing](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
 - **A broken link to try:** `/prcing` (also `/abuot`, `/contactt`, `/blog/moth-cair`, `/pr`, `/this-does-not-exist`)
 - Every unknown path returns **HTTP 404** with the post office, including `/404`, `/404.html` and deep paths.
+- **The front door:** [the landing page](https://bureau-of-lost-pages.creharsh.workers.dev/) tells the whole story with the demo, every feature, the stack and all the links, and [the sitemap](https://bureau-of-lost-pages.creharsh.workers.dev/sitemap) lists the 28 pages floor by floor.
 
 ---
 
@@ -120,13 +124,29 @@ Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml`
 
 ## Accessibility and performance
 
+### PageSpeed Insights, on the live 404
+
+Desktop report for [`/prcing`](https://bureau-of-lost-pages.creharsh.workers.dev/prcing), run on 29 Nov 2026 with Lighthouse 13.6.0.
+
+| Performance | Accessibility | Best Practices | SEO | Agentic browsing |
+|:-:|:-:|:-:|:-:|:-:|
+| **100** | **100** | **96** | **92** | **2/2** |
+
+| First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift | Speed Index |
+|:-:|:-:|:-:|:-:|:-:|
+| 0.3 s | 0.4 s | 0 ms | 0.002 | 0.4 s |
+
+The points we did not get are the point of the page. SEO loses 8 for *"Page has unsuccessful HTTP status code 404"*, and Best Practices loses part of its score for the browser's console line about the same 404. A 404 page has to answer 404, so we left both. Everything else on the report passes (Accessibility: 27 audits passed, 0 failed).
+
+### Details
+
 - Every interaction is a real button with a spoken label. The whole flow (bell → tiles → lift → deliver) works by keyboard; focus moves to the next step.
 - Mothball's lines go to one polite live region; nothing is only spoken.
 - Reduced motion: no flying, wiggling or slamming. Every step still works.
 - axe: zero violations in 15 states at 360, 768 and 1440 px (`test/shots.spec.mjs`), and on the home page and real pages.
 - No sideways scroll at 320 px in any language, with text at 200%, or with a 100-character address.
 - With JavaScript off there are no dead controls: you get the sign, the ways out and every page.
-- PageSpeed Insights (mobile) on the live 404: Performance 100, Accessibility 100. The counter's CSS is inlined at build time (no render-blocking request), fonts are cached for a year, the live dot pulses with transform only, and nothing shifts after the first paint.
+- PageSpeed Insights (mobile) on the live 404: Performance 100, Accessibility 100 (full desktop report below). The counter's CSS is inlined at build time (no render-blocking request), fonts are cached for a year, the live dot pulses with transform only, and nothing shifts after the first paint.
 - The only two PageSpeed remarks left are the point of the page: *"Page has unsuccessful HTTP status code 404"* and the browser's console line *"Failed to load resource: 404"*. A real 404 page must answer 404, and the judges check exactly that.
 - Security headers on every response: a CSP with `frame-ancestors 'none'` and **Trusted Types** (the only policy lets `/sw.js` through), HSTS, `Cross-Origin-Opener-Policy: same-origin`, `X-Frame-Options: DENY`.
 
