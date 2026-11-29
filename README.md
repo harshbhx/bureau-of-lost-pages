@@ -1,5 +1,9 @@
 # Bureau of Lost Pages
 
+[![ci](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/ci.yml/badge.svg)](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/ci.yml) [![deploy](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/deploy.yml/badge.svg)](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/deploy.yml)
+
+![An airmail envelope addressed to /prcing with a dashed slot for the missing i, stamped FORWARDED, next to Mothball the postal moth at the counter](public/assets/img/og.png)
+
 **A pocket post office for links that went astray.** Our entry for the [haX.baby 404 Hackathon](https://hax.baby/hack404), in the **Cute** world: *The Pocket Post Office*.
 
 When you type an address that doesn't exist, your letter comes back to the counter. Mothball, a very small postal moth, reads the pencilled address with you, finds the letter that fell out, and lets you put it back. He stamps it **FORWARDED**, you lift the flap, and the page that moved has left you a note.
@@ -32,6 +36,23 @@ Around the counter:
 - **Works offline:** the 404 still shows up, with status 404.
 
 ## How it's built
+
+```mermaid
+flowchart LR
+  V([Visitor types /prcing]) --> W{Cloudflare Worker}
+  W -->|/assets, /data| S[(Static files)]
+  W -->|any page| A[ASSETS binding]
+  A -->|real page| P[200 page]
+  A -->|no such page| N[404.html, status 404]
+  N --> E[HTMLRewriter on the edge:<br/>guesser fills the quick link,<br/>request.cf fills the postmark]
+  E --> B[Browser: bell, letter tiles,<br/>stamp, lift the flap]
+  B -->|single letters| J[/POST /api/jar/]
+  J --> D[(D1: jar + postcards)]
+  J --> L[[Durable Object: live counter]]
+  L -->|WebSocket| B2([Everyone else at the counter])
+  B -->|Deliver me there| P
+```
+
 
 | Part | What it does |
 |---|---|
