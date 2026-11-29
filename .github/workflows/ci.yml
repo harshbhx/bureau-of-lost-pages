@@ -1,0 +1,32 @@
+# Runs on every pull request and on main: unit tests, a check that the generated pages are up to
+# date, and the judge-style browser checks against a local Worker (real 404 handling, local D1).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Generated pages are up to date
+        run: npm run build-pages && git diff --exit-code -- public
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Judge-style checks (404 status, keyboard, reduced motion, no JS, axe)
+        run: npx playwright test test/verify.spec.mjs

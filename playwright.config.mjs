@@ -6,6 +6,8 @@ export default defineConfig({
   testMatch: /.*\.spec\.mjs/,
   timeout: 60_000,
   reporter: 'list',
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 2 : undefined,
   use: { baseURL: process.env.SITE_URL || 'http://localhost:8788' },
   webServer: process.env.SITE_URL
     ? undefined
