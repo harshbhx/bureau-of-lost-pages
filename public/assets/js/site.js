@@ -33,7 +33,9 @@ function delivered() {
   document.getElementById('main')?.prepend(box);
 }
 
-delivered();
+// A prerendered page runs before the visitor arrives; wait for the real arrival to read the note.
+if (document.prerendering) document.addEventListener('prerenderingchange', delivered, { once: true });
+else delivered();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
