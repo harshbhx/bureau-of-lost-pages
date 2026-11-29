@@ -94,3 +94,12 @@ test('mail: site URL falls back to the workers.dev address', () => {
   assert.equal(siteUrl({ SITE_URL: 'javascript:alert(1)' }), DEFAULT_SITE);
   assert.equal(siteUrl({ SITE_URL: 'https://lost.harshbhx.cv/' }), 'https://lost.harshbhx.cv');
 });
+
+test('commemorative stamp: escapes the address and says where it went', async () => {
+  const { stampSvg } = await import('../public/assets/js/issue.js');
+  const svg = stampSvg({ address: '/<script>alert(1)</script>', status: 'none' });
+  assert.ok(!svg.includes('<script>'));
+  assert.match(svg, /return to sender/);
+  assert.match(stampSvg({ address: '/prcing', target: '/pricing', status: 'found' }), /forwarded to \/pricing/);
+  assert.match(svg, /No\. 404-\d{4}/);
+});

@@ -16,6 +16,7 @@ import { watchSecret } from './secret.js';
 import { seedFrom } from './seed.js';
 import { connectLive } from './live.js';
 import { createWall } from './wall.js';
+import { createIssue } from './issue.js';
 import { swUrl } from './sw-url.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,6 +106,26 @@ async function boot() {
   address.setAttribute('aria-label', t('letter.addressLabel', { address: shown }));
 
   const letterNo = seedFrom(g.input).letterNo;
+
+  // The commemorative issue: this lost address printed as its own stamp (not for robots).
+  const issue = createIssue({ box: $('issue'), art: $('issue-art'), keep: $('issue-keep'), status: $('issue-status'), t });
+  if (g.status !== 'bot') issue.show({ address: shown, target: g.best?.path || '', status: g.status });
+
+  // As letters go back in, Mothball corrects the address in the browser's own address bar too.
+  function rewriteBar(path, done) {
+    try {
+      if (/^\/[^\s]*$/.test(path)) history.replaceState(history.state, '', path);
+    } catch {
+      /* some embedded browsers refuse; the counter works the same */
+    }
+    document.title = done ? t('title.forwarded', { path }) : `404 · ${path.slice(0, 60)} — Bureau of Lost Pages`;
+  }
+  function stampFavicon() {
+    const icon = document.querySelector('link[rel="icon"]');
+    if (!icon) return;
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='#fff3c4' stroke='#36323f' stroke-width='4' d='M6 16h52v34H6z'/><path fill='none' stroke='#36323f' stroke-width='4' stroke-linejoin='round' d='M6 16l26 20 26-20'/><circle cx='48' cy='46' r='14' fill='#2f6e4f'/><path d='M41 46l5 5 9-10' fill='none' stroke='#fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+    icon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
   // Filled on Cloudflare's edge from request.cf (see src/edge.js); missing when served without the Worker.
   const route = $('route');
   function renderRoute() {
@@ -240,6 +261,8 @@ async function boot() {
     fixAll.hidden = true;
     readdress.hidden = true;
     address.classList.add('is-done');
+    if (g.best) rewriteBar(g.best.path, true);
+    stampFavicon();
     await wait(150);
     landStamp('found');
     mothball.setMood('proud', 1600);
@@ -261,6 +284,7 @@ async function boot() {
       t,
       onStep: (edit, left) => {
         emit('tile', { edit });
+        if (left && tiles) rewriteBar(tiles.address(), false);
         if (left) say(['clerk.fixedOne'], ['tiles.left', { n: left }]);
       },
       onDone: delivered,
@@ -457,6 +481,7 @@ async function boot() {
     else if (!tiles) address.setAttribute('aria-label', t('letter.addressLabel', { address: address.textContent }));
     jar.render();
     postcards.render();
+    issue.render();
     if (state.step !== 'idle' && !$('pc-text').disabled) postcards.unlock();
     emit('lang', { lang: lang() });
   }

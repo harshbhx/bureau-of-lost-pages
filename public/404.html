@@ -294,7 +294,31 @@ src: url('/assets/fonts/courier-prime-latin-700.woff2') format('woff2');
 font-weight: 700;
 font-display: swap;
 }
-.office { padding-bottom: 2rem; }
+.office { padding-bottom: 2rem; display: grid; grid-template-columns: minmax(0, 1fr); }
+.office > * { grid-column: 1 / -1; min-width: 0; }
+.issue { order: 10; display: grid; justify-items: center; gap: 0.6rem; margin-top: 2rem; text-align: center; }
+.issue[hidden] { display: none; }
+.issue__title { margin: 0; font-size: 1rem; color: var(--ink); max-width: 16rem; text-wrap: balance; }
+.issue__art { width: min(13.5rem, 70vw); transform: rotate(3deg); filter: drop-shadow(0 3px 0 rgb(54 50 63 / 0.35)) drop-shadow(0 12px 18px rgb(120 80 0 / 0.2)); transition: transform 0.35s var(--ease-spring); }
+.issue__art:hover { transform: rotate(-1deg) scale(1.03); }
+.issue__art img { display: block; width: 100%; height: auto; }
+.issue__status { margin: 0; min-height: 1.3em; font-size: 0.9rem; font-weight: 600; color: #1f5a3c; }
+@media (min-width: 72rem) {
+.office { grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 2.5rem; }
+.office > .sign { grid-column: 1; grid-row: 1; }
+.issue { order: 0; grid-column: 2; grid-row: 1; align-self: center; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .issue__art { transition: none; } }
+@media print {
+body { background: #fff; }
+.controls, .ways-out form, #back-btn, .scene, .extras, .issue__status, #issue-keep, .slot, .letter__actions, .secret-hint, .footer__rooms, .offline-banner { display: none !important; }
+.office { display: block; }
+.counter { display: block; }
+.issue { margin: 1rem 0; }
+.envelope, .sign__stamp { animation: none !important; }
+.envelope { break-inside: avoid; }
+.page-footer::after { content: 'Printed at the Bureau of Lost Pages. Post it to someone who keeps losing links.'; display: block; margin-top: 0.5rem; font-style: italic; }
+}
 .sign { padding-block: 0.25rem 1rem; max-width: 52rem; overflow-x: clip;  }
 .sign__title { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
 .sign h1.sign__title { margin: 0.3rem 0 0.9rem; }
@@ -997,6 +1021,7 @@ animation: spin 1s linear infinite;
   <link rel="modulepreload" href="/assets/js/api.js">
   <link rel="modulepreload" href="/assets/js/guesser.js">
   <link rel="modulepreload" href="/assets/js/i18n.js">
+  <link rel="modulepreload" href="/assets/js/issue.js">
   <link rel="modulepreload" href="/assets/js/jar.js">
   <link rel="modulepreload" href="/assets/js/letters.js">
   <link rel="modulepreload" href="/assets/js/live.js">
@@ -1059,6 +1084,13 @@ animation: spin 1s linear infinite;
       <p class="quick" id="quick" hidden></p>
       <p class="mailslot" id="mailslot" hidden><span id="mailslot-text" data-i18n="mail.before">Rather write? Email</span> <a id="mailslot-link" href="#"></a> <span id="mailslot-after" data-i18n="mail.after">with the lost address as the subject. Mothball writes back.</span></p>
     </section>
+
+    <aside class="issue needs-js" id="issue" aria-labelledby="issue-title" hidden>
+      <h2 id="issue-title" class="issue__title" data-i18n="issue.title">Your lost address, issued as a stamp</h2>
+      <div class="issue__art" id="issue-art"></div>
+      <button class="btn btn--small" type="button" id="issue-keep" data-i18n="issue.keep">Keep this stamp</button>
+      <p class="issue__status" id="issue-status" role="status"></p>
+    </aside>
 
     <nav id="ways-out" class="ways-out" aria-label="Ways out">
       <a class="btn btn--ink" href="/" data-i18n="ways.home">Front counter (home)</a>

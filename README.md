@@ -50,6 +50,9 @@ The brief asked for "a tiny postal worker with a letter addressed to a page that
 - **The Dead Letter Office, a 404 museum.** Near misses hang in [a museum](https://bureau-of-lost-pages.creharsh.workers.dev/dead-letters), framed, numbered and labelled by the curator: *Exhibit No. 0012, /abuot: the "u" and "o" swapped places. Forwarded to /about. Seen 7 times, first sorted in Mumbai.* When Mothball forwards your letter, the note adds a P.S.: *your letter now hangs in the Dead Letter Office as Exhibit No. 0012.*
 - **A real letterbox.** Email the Bureau with a lost address as the subject and Mothball writes back by email with a returned letter, a forwarding link and a letter number (Cloudflare Email Routing → the same Worker, the same guesser). See `docs/MAIL.md`.
 - **The engine room.** [Every machine behind the counter](https://bureau-of-lost-pages.creharsh.workers.dev/engine-room), each one showing what it is doing for you right now: which data centre sorted your request, how many people are at the counter, what is in the filing cabinets, when the night cleaner last came.
+- **Your lost address, issued as a stamp.** Every lost address is printed as its own commemorative postage stamp (colours picked from the address, Mothball in the middle, where it was forwarded), shown beside the 404. *Keep this stamp* saves it as a PNG, or shares it on a phone.
+- **The address bar fixes itself.** As you put letters back, Mothball corrects the address in the browser's own address bar, letter by letter, and the tab title changes to *Forwarded · /pricing*.
+- **Print it** and the counter comes out as a letter you could post.
 - **The 404 itself is franked.** A giant 404 with a postal cancellation mark postmarked by the Cloudflare office that served you, a rubber RETURN TO SENDER stamp, and your envelope dropping out of the mail slot.
 
 Around the counter:

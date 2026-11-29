@@ -167,7 +167,10 @@ test('hostile addresses are shown as text, never as markup', async ({ page }) =>
   page.on('dialog', (d) => { dialogs++; d.dismiss(); });
   await page.goto('/%3Cimg%20src=x%20onerror=alert(1)%3E%3Cscript%3Ealert(2)%3C/script%3E?"><svg onload=alert(3)>');
   await walk(page);
-  expect(await page.locator('main img, main script, main svg[onload]').count()).toBe(0);
+  // The commemorative stamp is our own picture of the address (an SVG image, which can never run script).
+  expect(await page.locator('main img:not(#issue img), main script, main svg[onload]').count()).toBe(0);
+  const stamp = decodeURIComponent((await page.locator('#issue img').getAttribute('src')) || '');
+  expect(stamp).not.toMatch(/<(script|img)\b/i);
   expect(dialogs).toBe(0);
 });
 
@@ -324,4 +327,17 @@ test('security headers: no framing, HSTS, Trusted Types, isolated opener', async
     expect(h['content-security-policy'], p).toContain("frame-ancestors 'none'");
     expect(h['content-security-policy'], p).toContain("require-trusted-types-for 'script'");
   }
+});
+
+test('the lost address is issued as a stamp you can keep, and the address bar gets corrected', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/prcing');
+  await expect(page.locator('#issue img')).toHaveAttribute('alt', /\/prcing/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#issue-keep')]);
+  expect(download.suggestedFilename()).toBe('moth-post-prcing.png');
+  await page.click('#bell');
+  await page.locator('.tile').first().click({ force: true });
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page).toHaveTitle(/Forwarded · \/pricing/);
+  expect(errors).toEqual([]);
 });

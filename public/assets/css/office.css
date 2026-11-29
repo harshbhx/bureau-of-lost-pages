@@ -14,7 +14,36 @@
   font-display: swap;
 }
 
-.office { padding-bottom: 2rem; }
+.office { padding-bottom: 2rem; display: grid; grid-template-columns: minmax(0, 1fr); }
+.office > * { grid-column: 1 / -1; min-width: 0; }
+
+/* ---------- The commemorative issue: your lost address as a stamp ---------- */
+/* On phones it waits under the counter, so the ways out stay at the top; on wide screens it sits beside the 404. */
+.issue { order: 10; display: grid; justify-items: center; gap: 0.6rem; margin-top: 2rem; text-align: center; }
+.issue[hidden] { display: none; }
+.issue__title { margin: 0; font-size: 1rem; color: var(--ink); max-width: 16rem; text-wrap: balance; }
+.issue__art { width: min(13.5rem, 70vw); transform: rotate(3deg); filter: drop-shadow(0 3px 0 rgb(54 50 63 / 0.35)) drop-shadow(0 12px 18px rgb(120 80 0 / 0.2)); transition: transform 0.35s var(--ease-spring); }
+.issue__art:hover { transform: rotate(-1deg) scale(1.03); }
+.issue__art img { display: block; width: 100%; height: auto; }
+.issue__status { margin: 0; min-height: 1.3em; font-size: 0.9rem; font-weight: 600; color: #1f5a3c; }
+@media (min-width: 72rem) {
+  .office { grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 2.5rem; }
+  .office > .sign { grid-column: 1; grid-row: 1; }
+  .issue { order: 0; grid-column: 2; grid-row: 1; align-self: center; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .issue__art { transition: none; } }
+
+/* ---------- Printed, the counter becomes a letter you could post ---------- */
+@media print {
+  body { background: #fff; }
+  .controls, .ways-out form, #back-btn, .scene, .extras, .issue__status, #issue-keep, .slot, .letter__actions, .secret-hint, .footer__rooms, .offline-banner { display: none !important; }
+  .office { display: block; }
+  .counter { display: block; }
+  .issue { margin: 1rem 0; }
+  .envelope, .sign__stamp { animation: none !important; }
+  .envelope { break-inside: avoid; }
+  .page-footer::after { content: 'Printed at the Bureau of Lost Pages. Post it to someone who keeps losing links.'; display: block; margin-top: 0.5rem; font-style: italic; }
+}
 
 /* ---------- Sign: a giant franked 404 and a rubber RETURN TO SENDER ---------- */
 .sign { padding-block: 0.25rem 1rem; max-width: 52rem; overflow-x: clip; /* the franking mark may run off a tiny or zoomed screen; the page never scrolls sideways */ }

@@ -102,5 +102,11 @@ export function createTiles({ el, prefix, typedSeg, targetSeg, suffix, t, onStep
   }
 
   render();
-  return { fixAll, render, count: () => remaining().length, focusFirst: () => el.querySelector('.tile')?.focus() };
+  return {
+    fixAll,
+    render,
+    count: () => remaining().length,
+    focusFirst: () => el.querySelector('.tile')?.focus(),
+    address: () => prefix + current + suffix, // the address as it stands right now
+  };
 }
