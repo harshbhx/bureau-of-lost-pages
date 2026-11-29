@@ -1,5 +1,7 @@
 # AGENTS.md — rules for coding agents
 
+> Written before kickoff. The world changed at kickoff to **The Pocket Post Office** (`docs/01-DESIGN-THINKING.md` §12 wins over everything below), and sound ended up as plain Web Audio rather than ZzFX. The hard rules, conventions and git workflow below are what the build followed.
+
 You are building **Bureau of Lost Pages**, a 404 page for the haX.baby 404 Hackathon (29 Nov 17:17 IST → 30 Nov 17:17 IST).
 
 Read before writing any code:

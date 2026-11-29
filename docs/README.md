@@ -1,5 +1,7 @@
 # Bureau of Lost Pages — planning pack
 
+> **Read this first.** Everything in this folder is the *planning pack*, written before kickoff (the rules allow planning and tool setup). It describes a night-time lost property office. At kickoff the brief offered three worlds and we chose **Cute: The Pocket Post Office**; `01-DESIGN-THINKING.md` §12 records that decision and what changed. For what was actually built, read the [README](../README.md) at the repo root and the code.
+
 > A 404 page that is a lost-property office. A moth named **Mothball** works the night desk, logs every broken link as a lost item, searches the shelves, and hands back the page you meant — or admits, honestly, that it isn't here.
 
 **Event:** haX.baby 404 Hackathon · kickoff **Sun 29 Nov 2026, 17:17 IST** · deadline **Mon 30 Nov 2026, 17:17 IST**
