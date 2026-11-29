@@ -1,0 +1,57 @@
+# Deploys the Worker on every push to main, then runs the 404 status checks against the live URL.
+# Needs repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Without them the job is skipped.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Skip when Cloudflare secrets are missing
+        id: gate
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare secrets not set; skipping deploy."; echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci
+      - name: Test
+        if: steps.gate.outputs.run == 'true'
+        run: if ls test/*.test.mjs >/dev/null 2>&1; then npm test; fi
+      - name: Build pages from the ledger
+        if: steps.gate.outputs.run == 'true'
+        run: if [ -f scripts/build-pages.mjs ]; then npm run build-pages; fi
+      - name: Apply D1 migrations
+        if: steps.gate.outputs.run == 'true'
+        run: if ls migrations/*.sql >/dev/null 2>&1; then npx wrangler d1 migrations apply bolp-shelf --remote; fi
+      - name: Deploy
+        if: steps.gate.outputs.run == 'true'
+        id: deploy
+        run: |
+          npx wrangler deploy | tee deploy.log
+          url="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -n1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Check 404 statuses on the live site
+        if: steps.gate.outputs.run == 'true' && steps.deploy.outputs.url != ''
+        run: sleep 5 && bash tools/check-404.sh "${{ steps.deploy.outputs.url }}"

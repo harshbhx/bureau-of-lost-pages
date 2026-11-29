@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>404 · Address not found — Bureau of Lost Pages</title>
+  <meta name="description" content="Return to sender: there is no page at this address. The Bureau of Lost Pages post office will help you find where it moved.">
+  <meta name="theme-color" content="#fff3c4">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+</head>
+<body>
+  <a class="skip" href="#ways-out">Skip to ways out</a>
+  <header class="wrap topbar">
+    <a class="brand" href="/">
+      <svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#fff3c4" stroke="currentColor" stroke-width="4" d="M6 16h52v34H6z"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M6 16l26 20 26-20"/></svg>
+      Bureau of Lost Pages
+    </a>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="sign" aria-labelledby="sign-title">
+      <h1 id="sign-title">404 — Return to sender.</h1>
+      <p class="sign__explain">There's no page at this address. It may have moved, or a letter fell out while it was being typed.</p>
+    </section>
+
+    <nav id="ways-out" class="ways-out" aria-label="Ways out">
+      <a class="btn btn--ink" href="/">Front counter (home)</a>
+      <a class="btn" href="/sitemap">Every page we have</a>
+      <form role="search" action="/search" method="get">
+        <label class="visually-hidden" for="q">Search pages</label>
+        <input id="q" name="q" type="search" placeholder="Search pages" autocomplete="off">
+        <button class="btn" type="submit">Search</button>
+      </form>
+    </nav>
+  </main>
+
+  <footer class="wrap page-footer">
+    <p>Bureau of Lost Pages · a pocket post office for links that went astray.</p>
+  </footer>
+</body>
+</html>
