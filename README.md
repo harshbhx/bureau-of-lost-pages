@@ -161,7 +161,7 @@ Before submitting we attacked our own page: about 90 hostile and ordinary addres
 
 ## AI disclosure
 
-Claude (Anthropic) was used as an AI assistant.
+Built with help from Claude Code.
 
 Made by Harsh Bhanushali.
 

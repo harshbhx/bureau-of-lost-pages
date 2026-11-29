@@ -76,7 +76,7 @@ Hind (Devanagari, OFL) for Hindi, Courier Prime (OFL) for tickets and tiles, sys
 |---|---|---|
 | **Cloudflare agent docs** | Token-efficient docs: every page as markdown (append `/index.md`), plus `llms.txt` indexes | Point agents at https://developers.cloudflare.com/workers/llms.txt and https://developers.cloudflare.com/d1/llms.txt instead of guessing APIs |
 | **Cloudflare Skills via Wrangler** | Wrangler's `--install-skills` flag installs Cloudflare skills for detected AI coding agents | Run once before kickoff: `npx wrangler whoami --install-skills` (tool setup) |
-| **Cloudflare "Agent setup" pages** | MCP servers + skills per agent (Claude Code, Cursor, Codex, Copilot…) | https://developers.cloudflare.com/agent-setup/ |
+| **Cloudflare "Agent setup" pages** | MCP servers + skills per coding agent | https://developers.cloudflare.com/agent-setup/ |
 | **MDN as markdown** | Accurate web API behaviour | Link the exact MDN pages from 14-AGENT-KNOWLEDGE in prompts |
 | **ZzFX Sound Designer** | Sounds as copy-paste arrays | https://zzfx.3d2k.com (a human picks, the agent pastes) |
 | **Linear easing generator** | Spring/bounce curves as CSS | https://linear-easing-generator.netlify.app/ |

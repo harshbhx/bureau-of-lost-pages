@@ -19,7 +19,7 @@ Now ──── Sun 17:16 ─┬─ 17:17 kickoff ─────────�
 | A2 | After `wrangler d1 create bolp-shelf` (real `database_id` pasted) | `wrangler.toml` | `chore(cloudflare): add Worker config with assets, D1 and rate limiter` |
 | A3 | After `bash tools/preflight.sh` passes | `tools/` | `chore(tools): add preflight, issue creation and 404 check scripts` |
 | A4 | After reviewing the docs (name, Hindi/Spanish lines) | `docs/` | `docs: add planning pack` |
-| A5 | Sunday afternoon, before 17:00 | `AGENTS.md` `CLAUDE.md` `README.md` `.github/` `public/` `src/` `scripts/` `test/` `migrations/` (empty folders with `.gitkeep`) | `docs(agents): add agent rules, GitHub templates and project folders` |
+| A5 | Sunday afternoon, before 17:00 | `AGENTS.md` `README.md` `.github/` `public/` `src/` `scripts/` `test/` `migrations/` (empty folders with `.gitkeep`) | `docs(agents): add agent rules, GitHub templates and project folders` |
 | — | Right after A5 | `git push -u origin main` · `bash tools/create-issues.sh harshbhx/bureau-of-lost-pages` | — |
 | — | ~17:10 Sunday | `git tag pre-kickoff-setup && git push origin pre-kickoff-setup` | — |
 
