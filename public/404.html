@@ -454,6 +454,23 @@ font-size: 0.85rem;
 white-space: nowrap;
 box-shadow: 0 2px 0 var(--pencil);
 }
+.bell:not(.is-rung)::before {
+content: '';
+position: absolute;
+top: 0.15rem;
+left: 50%;
+width: clamp(46px, 11vw, 64px);
+aspect-ratio: 1;
+margin-left: calc(clamp(46px, 11vw, 64px) / -2);
+border: 3px solid var(--ink-soft);
+border-radius: 50%;
+opacity: 0;
+pointer-events: none;
+animation: bell-call 2.6s 1.4s ease-out infinite;
+}
+.bell:not(.is-rung) svg { animation: bell-nudge 4s 2.2s ease-in-out infinite; }
+@keyframes bell-call { 0% { transform: scale(0.55); opacity: 0.75; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes bell-nudge { 0%, 84%, 100% { transform: rotate(0); } 88% { transform: rotate(-11deg); } 92% { transform: rotate(9deg); } 96% { transform: rotate(-4deg); } }
 @keyframes bell-ring { 0% { transform: rotate(0); } 20% { transform: rotate(-12deg) scale(0.94, 0.9); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
 .bubble {
 position: relative;
@@ -659,18 +676,18 @@ min-height: 1.5em;
 margin: 0 0.06em;
 padding: 0 0.12em;
 border: 2px solid var(--pencil);
-border-radius: 8px;
-background: #fff;
+border-radius: 9px 9px 11px 11px;
+background: linear-gradient(#fff 55%, #f1e8cc);
 color: var(--pencil);
 font: inherit;
 line-height: 1.2;
 vertical-align: baseline;
 cursor: pointer;
-box-shadow: 0 3px 0 var(--pencil);
-transition: transform 0.12s var(--ease-out), box-shadow 0.12s;
+box-shadow: 0 3px 0 var(--pencil), inset 0 -3px 0 rgb(54 50 63 / 0.1), inset 0 2px 0 #fff;
+transition: transform 0.1s var(--ease-out), box-shadow 0.1s;
 }
-.tile:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--pencil); }
-.tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pencil); }
+.tile:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--pencil), inset 0 -3px 0 rgb(54 50 63 / 0.1), inset 0 2px 0 #fff; }
+.tile:active { transform: translateY(3px); box-shadow: 0 0 0 var(--pencil), inset 0 -1px 0 rgb(54 50 63 / 0.1), inset 0 2px 3px rgb(54 50 63 / 0.18); }
 .tile--offer {
 border-style: dashed;
 border-color: var(--ink);
@@ -721,12 +738,14 @@ color: var(--pencil);
 }
 @media (prefers-reduced-motion: reduce) {
 .mb, .mb__wing, .lamp__glow, .tile--offer, .tile--extra, .stamper, .jar__dot::after, .wall__dot::after,
-.sign__stamp, .envelope, .arrival__env { animation: none !important; }
+.sign__stamp, .envelope, .arrival__env, .bell::before, .bell svg { animation: none !important; }
+.bell:not(.is-rung)::before { display: none; }
 .envelope.is-open .envelope__flap::before { opacity: 0; }
 .envelope.is-open .envelope__flap::after { opacity: 1; }
 }
 .is-reduced .mb, .is-reduced .mb__wing, .is-reduced .lamp__glow, .is-reduced .tile--offer, .is-reduced .tile--extra,
-.is-reduced .sign__stamp, .is-reduced .envelope, .is-reduced .arrival__env { animation: none !important; }
+.is-reduced .sign__stamp, .is-reduced .envelope, .is-reduced .arrival__env, .is-reduced .bell svg { animation: none !important; }
+.is-reduced .bell::before { display: none; }
 @media (forced-colors: active) {
 .stamp { outline-color: CanvasText; }
 .tile { border-color: ButtonText; }
@@ -939,6 +958,36 @@ transform: rotate(-4deg);
 .sr__stamp b { font-size: 1.8rem; color: #b5122e; }
 .sr__pile { margin: 0.2rem 0 1rem; padding-left: 1.1rem; font-family: var(--font-hand); font-size: 1.2rem; }
 .sorting-room .btn--ink:focus-visible { outline-color: #fff3c4; }
+#lift::before, .note__go .btn::before {
+content: '';
+width: 1.25em;
+height: 0.95em;
+flex: none;
+background: currentColor;
+-webkit-mask: var(--icon) center / contain no-repeat;
+mask: var(--icon) center / contain no-repeat;
+transition: transform 0.35s var(--ease-spring);
+}
+#lift { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2 7h20v10H2z'/%3E%3Cpath d='M2 7l10-6 10 6'/%3E%3Cpath d='M2 7l10 6 10-6'/%3E%3C/svg%3E"); }
+.note__go .btn { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2 2h20v14H2z'/%3E%3Cpath d='M2 2l10 8 10-8'/%3E%3C/svg%3E"); }
+#lift:hover::before { transform: translateY(-2px) rotate(-6deg) scale(1.08); }
+.note__go .btn:hover::before { transform: translate(5px, -3px) rotate(-12deg); }
+#lift:not([hidden]) { animation: offer-pop 0.45s var(--ease-spring); }
+@keyframes offer-pop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#pc-send.is-sending::before {
+content: '';
+width: 1em;
+height: 1em;
+border: 2.5px dashed currentColor;
+border-radius: 50%;
+animation: spin 1s linear infinite;
+}
+#pc-send.is-sent { background: var(--leaf); border-color: var(--leaf); color: #fff; box-shadow: 0 3px 0 #1d4733; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+#lift:not([hidden]), #pc-send.is-sending::before { animation: none; }
+#lift::before, .note__go .btn::before { transition: none; }
+}
   </style>
 <!-- CSS:END -->
   <!-- Prerender the page Mothball forwards you to as soon as the note appears, so delivery is instant. -->

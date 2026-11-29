@@ -72,9 +72,13 @@ export function createPostcards({ t, lang, memory }) {
       return;
     }
     send.disabled = true;
+    send.classList.add('is-sending');
     const res = await api('/api/notes', { text: clean.text, lang: lang() });
     send.disabled = false;
+    send.classList.remove('is-sending');
     if (res.ok) {
+      send.classList.add('is-sent');
+      setTimeout(() => send.classList.remove('is-sent'), 1600);
       const review = !res.data || res.data.review !== false;
       if (review) memory.addNote(clean.text);
       else notes.unshift({ id: Date.now(), text: clean.text, lang: lang() });
