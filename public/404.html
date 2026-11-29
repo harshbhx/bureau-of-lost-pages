@@ -29,6 +29,7 @@
   <link rel="modulepreload" href="/assets/js/i18n.js">
   <link rel="modulepreload" href="/assets/js/jar.js">
   <link rel="modulepreload" href="/assets/js/letters.js">
+  <link rel="modulepreload" href="/assets/js/live.js">
   <link rel="modulepreload" href="/assets/js/memory.js">
   <link rel="modulepreload" href="/assets/js/mothball.js">
   <link rel="modulepreload" href="/assets/js/postcards.js">
@@ -212,6 +213,7 @@
           </svg>
           <span class="jar__count"><b id="jar-count">0</b> <span data-i18n="jar.unit">letters tonight</span></span>
         </button>
+        <p id="jar-live" class="jar__live" hidden><span class="jar__dot" aria-hidden="true"></span><span id="jar-live-text"></span></p>
         <p id="jar-line" class="jar__line" data-i18n="jar.line">Every letter the internet dropped or added by mistake tonight ends up in here.</p>
         <div id="jar-chart" class="jar__chart" hidden>
           <p class="jar__chart-title" data-i18n="jar.chartTitle">Tonight's most-fumbled letters</p>

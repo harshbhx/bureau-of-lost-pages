@@ -6,7 +6,7 @@ import { isLetter } from './sanitize.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 
-export function createJar({ t, lang, reducedMotion }) {
+export function createJar({ t, lang, reducedMotion, senderId }) {
   const btn = document.getElementById('jar');
   const count = document.getElementById('jar-count');
   const line = document.getElementById('jar-line');
@@ -107,12 +107,46 @@ export function createJar({ t, lang, reducedMotion }) {
     }
     render();
     line.textContent = t('jar.lineYours', { ch: letters.map((l) => l.ch).join('”, “') });
-    const res = await api('/api/jar', { edits: letters });
+    const res = await api('/api/jar', { edits: letters, from: senderId });
     if (res.ok && res.data && typeof res.data.total === 'number') {
       data.total = Math.max(data.total, count0(res.data.total));
       count.textContent = fmt(data.total);
     }
   }
 
-  return { load, add, render };
+  /** Letters fixed by someone else, somewhere, right now: drop them in from the top of the jar. */
+  function receive(letters) {
+    const svg = btn.querySelector('svg');
+    if (!reducedMotion() && svg.animate) {
+      const b = svg.getBoundingClientRect();
+      if (b.bottom > 0 && b.top < innerHeight) {
+        letters.forEach((l, i) => {
+          const s = document.createElement('span');
+          s.className = 'flying-letter flying-letter--live';
+          s.textContent = l.ch;
+          s.setAttribute('aria-hidden', 'true');
+          document.body.append(s);
+          const x = b.left + b.width * (0.35 + 0.3 * Math.random());
+          s.animate([
+            { transform: `translate(${x}px, ${b.top - 40}px) rotate(-30deg)`, opacity: 0 },
+            { transform: `translate(${x}px, ${b.top + b.height * 0.2}px) rotate(10deg)`, opacity: 1, offset: 0.4 },
+            { transform: `translate(${x}px, ${b.top + b.height * 0.7}px) rotate(40deg) scale(0.7)`, opacity: 0 },
+          ], { duration: 1100, delay: i * 160, easing: 'ease-in' }).finished.then(() => s.remove(), () => s.remove());
+        });
+      }
+    }
+    for (const l of letters) {
+      let row = data.top.find((r) => r.ch === l.ch);
+      if (!row) data.top.push((row = { ch: l.ch, dropped: 0, extra: 0 }));
+      row[l.kind] += 1;
+      data.total += 1;
+    }
+    data.top.sort((a, b) => b.dropped + b.extra - (a.dropped + a.extra));
+    data.top = data.top.slice(0, 10);
+    render();
+    const l = letters[0];
+    line.textContent = t(l.kind === 'dropped' ? 'live.dropped' : 'live.extra', { ch: l.ch });
+  }
+
+  return { load, add, render, receive };
 }
