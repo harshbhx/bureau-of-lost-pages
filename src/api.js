@@ -2,6 +2,7 @@
 // Same-origin only. Writes are rate-limited and validated with the same rules as the browser.
 
 import { cleanEdits, cleanNote } from '../public/assets/js/sanitize.js';
+import { getExhibit, getMuseum } from './museum.js';
 
 export function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
@@ -121,6 +122,13 @@ export async function handleApi(request, env, ctx) {
       if (!env.LIVE) return json({ error: 'the live counter is closed' }, 503);
       return env.LIVE.get(env.LIVE.idFromName('counter')).fetch(request);
     }
+    if (pathname === '/api/exhibit' || pathname === '/api/museum') {
+      if (!env.DB) return json({ error: 'storage unavailable' }, 503);
+      if (method !== 'GET' && method !== 'HEAD') return json({ error: 'method not allowed' }, 405, { allow: 'GET, HEAD' });
+      if (pathname === '/api/museum') return json(await getMuseum(env), 200, { 'cache-control': 'public, max-age=15' });
+      const found = await getExhibit(env, new URL(request.url).searchParams.get('path') || '');
+      return found ? json(found) : json({ error: 'not on display' }, 404);
+    }
     if (pathname === '/api/jar' || pathname === '/api/notes') {
       if (!env.DB) return json({ error: 'storage unavailable' }, 503);
       if (method === 'GET' || method === 'HEAD') {
@@ -142,7 +150,24 @@ export async function handleApi(request, env, ctx) {
   }
 }
 
-/** Nightly tidy-up (cron, 00:17 UTC): forget hidden postcards after a week and jar nights after 60 days. */
+/** Everything the engine room shows, gathered in parallel. Any part that fails just shows zero. */
+export async function engineData(env) {
+  const live = env.LIVE ? env.LIVE.get(env.LIVE.idFromName('counter')).stats().catch(() => null) : null;
+  const db = env.DB;
+  const [jar, museum, postcards, tidy, liveStats] = await Promise.all([
+    db ? getJar(env).catch(() => null) : null,
+    db ? db.prepare(`SELECT COUNT(*) AS total FROM exhibits`).first().catch(() => null) : null,
+    db ? db.prepare(`SELECT COUNT(*) AS n FROM notes WHERE hidden = 0 AND approved = 1`).first().catch(() => null) : null,
+    db ? db.prepare(`SELECT value FROM meta WHERE key = 'tidy'`).first().catch(() => null) : null,
+    live,
+  ]);
+  return { jar, museum, postcards: postcards?.n ?? 0, tidy: tidy?.value || '', live: liveStats, mail: env.MAIL_ADDRESS || '' };
+}
+
+/**
+ * Nightly tidy-up (cron, 00:17 UTC): forget hidden postcards after a week, jar nights after 60 days,
+ * and keep the museum to its 500 most recently seen exhibits. Notes the time for the engine room.
+ */
 export async function prune(env) {
   if (!env.DB) return;
   const weekAgo = Date.now() - 7 * 864e5;
@@ -150,5 +175,7 @@ export async function prune(env) {
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM notes WHERE hidden = 1 AND created < ?1`).bind(weekAgo),
     env.DB.prepare(`DELETE FROM letters WHERE night < ?1`).bind(cutoff),
+    env.DB.prepare(`DELETE FROM exhibits WHERE id NOT IN (SELECT id FROM exhibits ORDER BY last DESC LIMIT 500)`),
+    env.DB.prepare(`INSERT INTO meta (key, value) VALUES ('tidy', ?1) ON CONFLICT (key) DO UPDATE SET value = ?1`).bind(String(Date.now())),
   ]);
 }

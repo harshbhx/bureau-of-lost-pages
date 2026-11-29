@@ -67,16 +67,57 @@ async function write(rel, html) {
   await writeFile(file, html);
 }
 
+// Two rooms have more in them than a placard. The Worker fills their [data-*] slots on the edge
+// (src/edge.js fillMuseum / fillEngine), so they work with JavaScript off.
+const ROOMS = {
+  '/dead-letters': {
+    scripts: '',
+    body: `    <div class="museum__plaque">
+      <p class="museum__count"><b data-museum="total">0</b> exhibits · <b data-museum="visits">0</b> lost visits recovered</p>
+      <p data-museum="star" hidden></p>
+      <p class="museum__rules">Only near misses of real pages hang here: at most three letters out, or one of our own names for a page. Nothing else anyone types is kept.</p>
+    </div>
+    <ol class="exhibits" id="exhibits">
+      <li class="exhibit exhibit--empty"><p>The curator is hanging tonight's letters.</p></li>
+    </ol>
+    <p class="room__try"><a class="btn btn--ink" href="/dead-leters">Lose a letter on purpose</a></p>`,
+  },
+  '/engine-room': {
+    scripts: '\n  <script type="module" src="/assets/js/engine.js"></script>',
+    body: `    <ol class="engine">
+      <li class="machine"><h2>The sorting office <span class="machine__part">Cloudflare Workers + static assets</span></h2>
+        <p>Your request was sorted at <b data-engine="office">a Cloudflare data centre near you</b>. Every real page is a file served from there; every unknown address goes to the counter with a real <code>404</code> status.</p></li>
+      <li class="machine"><h2>The address reader <span class="machine__part">HTMLRewriter</span></h2>
+        <p>Before a 404 page reaches you, the Worker reads the address, runs Mothball's guesser and writes the answer into the page while it streams, postmarked <b data-engine="city">your city</b>. That is why the "Looking for…" link works with JavaScript off.</p></li>
+      <li class="machine"><h2>The live counter <span class="machine__part">Durable Objects + WebSocket hibernation</span></h2>
+        <p><b data-engine="here" id="engine-here">0</b> <span data-engine="herePeople" id="engine-people">people are</span> connected to the counter right now. <b data-engine="today" id="engine-today">0</b> letters came back from around the world today. The latest: <span data-engine="last" id="engine-last">none yet today</span>.</p></li>
+      <li class="machine"><h2>The filing cabinets <span class="machine__part">D1</span></h2>
+        <p><b data-engine="lettersTonight">0</b> single letters in the Dead Letter Jar tonight (<b data-engine="lettersAll">0</b> in all), <b data-engine="exhibits">0</b> exhibits in <a href="/dead-letters">the museum</a>, and <b data-engine="postcards">0</b> <span data-engine="postcardsWord">postcards</span> on the wall.</p></li>
+      <li class="machine"><h2>The doorman <span class="machine__part">Rate Limiting binding</span></h2>
+        <p>Each visitor can post ten letters or postcards a minute. The key is a salted hash that changes every night, so nobody's address is kept.</p></li>
+      <li class="machine"><h2>The night cleaner <span class="machine__part">Cron Triggers</span></h2>
+        <p>Last tidy-up: <span data-engine="tidy">it runs at 00:17 UTC every night</span>. It throws out hidden postcards, old jar nights and the oldest exhibits.</p></li>
+      <li class="machine"><h2>The letterbox <span class="machine__part">Email Routing + Email Workers</span></h2>
+        <p>The Bureau's email address: <b data-engine="mail">not connected yet</b>. Send it a lost address as the subject and Mothball writes back with a returned letter. Letters by email today: <b data-engine="mailToday">0</b>.</p></li>
+      <li class="machine"><h2>The quick courier <span class="machine__part">Speculation Rules</span></h2>
+        <p>The moment Mothball finds your page, the browser starts loading it in the background, so delivery feels instant.</p></li>
+      <li class="machine"><h2>The spare key <span class="machine__part">Service worker</span></h2>
+        <p>The counter still opens when you are offline, and a cached 404 still answers with a 404.</p></li>
+    </ol>`,
+  },
+};
+
 let count = 0;
 for (const p of ledger.pages) {
   if (['/', '/sitemap', '/search'].includes(p.path)) continue;
+  const room = ROOMS[p.path];
   const body = `    <p class="page__kicker">Filed under <code>${esc(p.path)}</code></p>
     <h1>${esc(p.title.en)}</h1>
     <p class="page__blurb">${esc(p.blurb.en)}</p>
-    <p class="page__note" lang="hi">${esc(p.title.hi)} — ${esc(p.blurb.hi)}</p>
+${room ? `${room.body}\n` : ''}    <p class="page__note" lang="hi">${esc(p.title.hi)} — ${esc(p.blurb.hi)}</p>
     <p class="page__note" lang="es">${esc(p.title.es)} — ${esc(p.blurb.es)}</p>
     <p><a class="btn" href="/">Back to the front counter</a></p>`;
-  await write(`${p.path.slice(1)}.html`, shell({ title: p.title.en, description: p.blurb.en, body, current: p.path }));
+  await write(`${p.path.slice(1)}.html`, shell({ title: p.title.en, description: p.blurb.en, body, current: p.path, scripts: room?.scripts || '' }));
   count++;
 }
 
