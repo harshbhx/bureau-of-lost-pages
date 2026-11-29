@@ -1,0 +1,317 @@
+[
+ {
+  "id": "T01",
+  "title": "T01 Repo, Worker and 404 skeleton",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T01.md"
+ },
+ {
+  "id": "T02",
+  "title": "T02 Status-code check script",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T02.md"
+ },
+ {
+  "id": "T03",
+  "title": "T03 Ledger",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T03.md"
+ },
+ {
+  "id": "T04",
+  "title": "T04 Mini-site generator",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T04.md"
+ },
+ {
+  "id": "T05",
+  "title": "T05 Verification harness (screenshots + checks)",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T05.md"
+ },
+ {
+  "id": "T10",
+  "title": "T10 Office scene base",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T10.md"
+ },
+ {
+  "id": "T11",
+  "title": "T11 Mothball",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T11.md"
+ },
+ {
+  "id": "T12",
+  "title": "T12 Torch and gaze",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T12.md"
+ },
+ {
+  "id": "T13",
+  "title": "T13 Bell button",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T13.md"
+ },
+ {
+  "id": "T14",
+  "title": "T14 Clerk line box",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T14.md"
+ },
+ {
+  "id": "T15",
+  "title": "T15 State machine + animations",
+  "labels": [
+   "P0",
+   "owner:A-B"
+  ],
+  "file": "tools/issues/T15.md"
+ },
+ {
+  "id": "T16",
+  "title": "T16 Claim ticket",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T16.md"
+ },
+ {
+  "id": "T17",
+  "title": "T17 Returning visitor visuals",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T17.md"
+ },
+ {
+  "id": "T18",
+  "title": "T18 Put the letter back (letter tiles)",
+  "labels": [
+   "P0",
+   "owner:A-B"
+  ],
+  "file": "tools/issues/T18.md"
+ },
+ {
+  "id": "T19",
+  "title": "T19 Quick path for impatient and returning visitors",
+  "labels": [
+   "P0",
+   "owner:A"
+  ],
+  "file": "tools/issues/T19.md"
+ },
+ {
+  "id": "T20",
+  "title": "T20 Guesser",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T20.md"
+ },
+ {
+  "id": "T21",
+  "title": "T21 Guesser tests",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T21.md"
+ },
+ {
+  "id": "T22",
+  "title": "T22 Explanations",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T22.md"
+ },
+ {
+  "id": "T23",
+  "title": "T23 Escape-bar search",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T23.md"
+ },
+ {
+  "id": "T30",
+  "title": "T30 Sound",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T30.md"
+ },
+ {
+  "id": "T31",
+  "title": "T31 Voice",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T31.md"
+ },
+ {
+  "id": "T32",
+  "title": "T32 Moods and variants",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T32.md"
+ },
+ {
+  "id": "T33",
+  "title": "T33 i18n (EN/HI/ES)",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T33.md"
+ },
+ {
+  "id": "T34",
+  "title": "T34 Secret back room",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T34.md"
+ },
+ {
+  "id": "T40",
+  "title": "T40 D1 schema + jar/notes API",
+  "labels": [
+   "P1",
+   "owner:B"
+  ],
+  "file": "tools/issues/T40.md"
+ },
+ {
+  "id": "T41",
+  "title": "T41 Spare Letters Jar client",
+  "labels": [
+   "P1",
+   "owner:B"
+  ],
+  "file": "tools/issues/T41.md"
+ },
+ {
+  "id": "T42",
+  "title": "T42 Memory",
+  "labels": [
+   "P1",
+   "owner:B"
+  ],
+  "file": "tools/issues/T42.md"
+ },
+ {
+  "id": "T43",
+  "title": "T43 Noticeboard + moderation",
+  "labels": [
+   "P1",
+   "owner:B"
+  ],
+  "file": "tools/issues/T43.md"
+ },
+ {
+  "id": "T50",
+  "title": "T50 Service worker",
+  "labels": [
+   "P1",
+   "owner:B"
+  ],
+  "file": "tools/issues/T50.md"
+ },
+ {
+  "id": "T51",
+  "title": "T51 Accessibility pass",
+  "labels": [
+   "P0",
+   "owner:B-A"
+  ],
+  "file": "tools/issues/T51.md"
+ },
+ {
+  "id": "T52",
+  "title": "T52 Performance pass",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T52.md"
+ },
+ {
+  "id": "T60",
+  "title": "T60 60-second recording",
+  "labels": [
+   "P1",
+   "owner:A"
+  ],
+  "file": "tools/issues/T60.md"
+ },
+ {
+  "id": "T61",
+  "title": "T61 README",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T61.md"
+ },
+ {
+  "id": "T62",
+  "title": "T62 Submission",
+  "labels": [
+   "P0",
+   "owner:B"
+  ],
+  "file": "tools/issues/T62.md"
+ },
+ {
+  "id": "T70",
+  "title": "T70 Microphone input",
+  "labels": [
+   "P2",
+   "owner:A"
+  ],
+  "file": "tools/issues/T70.md"
+ }
+]
