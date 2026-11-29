@@ -11,6 +11,8 @@ import { createPostcards } from './postcards.js';
 import { memory } from './memory.js';
 import { sound, wireSounds } from './sound.js';
 import { voice } from './voice.js';
+import { createAlbum } from './album.js';
+import { watchSecret } from './secret.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,7 +62,10 @@ async function boot() {
 
   const ledger = await readLedger();
   const g = guess(location.pathname + location.search, ledger);
-  const state = { g, step: 'idle', fixed: false, opened: false };
+  const before = memory.get();
+  const lastLost = before.lost.find((p) => p !== g.input);
+  const visit = memory.recordVisit(g.input).visits;
+  const state = { g, step: 'idle', fixed: false, opened: false, visit };
   window.__bolp = state; // handy for tests and for curious people with the console open
 
   const scene = $('scene');
@@ -76,6 +81,12 @@ async function boot() {
   const bell = $('bell');
   const quick = $('quick');
 
+  const idleLine = () => {
+    if (g.status === 'bot') return ['clerk.idleBot'];
+    if (visit >= 3) return ['clerk.idleRegular', { n: visit }];
+    if (visit === 2 && lastLost) return ['clerk.idleBack', { last: lastLost }];
+    return ['clerk.idle'];
+  };
   let lastLine = [];
   const say = (...parts) => {
     lastLine = parts;
@@ -323,7 +334,7 @@ async function boot() {
     renderQuick();
     if (state.step !== 'idle') bell.querySelector('.bell__label').textContent = t('bell.again');
     if (lastLine.length) line.textContent = lastLine.map(([k, v]) => t(k, v)).join(' ');
-    else line.textContent = t(g.status === 'bot' ? 'clerk.idleBot' : 'clerk.idle');
+    else line.textContent = t(...idleLine());
     if (!stamp.hidden) stamp.textContent = t(`stamp.${stamp.dataset.kind}`);
     if (state.opened) buildNote();
     jar.render();
@@ -342,7 +353,42 @@ async function boot() {
   renderControls();
   renderPostmark();
   renderQuick();
-  say([g.status === 'bot' ? 'clerk.idleBot' : 'clerk.idle']);
+  say(idleLine());
+
+  // ---------- Stamp album, the sorting room, offline ----------
+  const album = createAlbum({ t, memory });
+  const giveStamp = (id) => {
+    if (album.give(id)) $('album-status').textContent = t('album.got', { name: t(`album.${id}`) });
+  };
+  if (visit >= 3) giveStamp('regular');
+  document.addEventListener('bolp:ring', () => giveStamp('first'), { once: true });
+  document.addEventListener('bolp:stamp', (e) => giveStamp({ found: 'forwarded', maybe: 'try', none: 'returned', bot: 'returned' }[e.detail.kind]));
+  document.addEventListener('bolp:lang', () => album.render());
+
+  const room = $('sorting-room');
+  watchSecret(() => {
+    emit('secret');
+    sound.unlock();
+    const pile = $('sr-pile');
+    pile.replaceChildren();
+    const lost = memory.get().lost;
+    if (lost.length) lost.forEach((p) => pile.append(el('li', p)));
+    else pile.append(el('li', t('secret.pileEmpty')));
+    giveStamp('rare');
+    say(['clerk.secret']);
+    if (typeof room.showModal === 'function' && !room.open) room.showModal();
+    else room.setAttribute('open', '');
+  });
+
+  const banner = $('offline-banner');
+  const net = () => (banner.hidden = navigator.onLine !== false);
+  addEventListener('online', net);
+  addEventListener('offline', net);
+  net();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  }
   emit('ready', { g });
 }
 
