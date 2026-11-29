@@ -23,7 +23,7 @@ const FOUND = [
   ['/cost', '/pricing', 'alias'],
   ['/blog/moth-cair', '/blog/moth-care'],
   ['/blog/moth-care/comments', '/blog/moth-care', 'extraSegment'],
-  ['/teem', '/about/team', 'alias'],
+  ['/teem', '/about/team', 'nearAlias'],
   ['/about/teem', '/about/team', 'wrong'],
   ['/कीमत', '/pricing', 'alias'],
   ['/precios', '/pricing', 'alias'],
@@ -35,13 +35,31 @@ const FOUND = [
   ['/a11y', '/accessibility', 'alias'],
   ['/privcy', '/privacy', 'dropped'],
   ['/index.html', '/', 'ext'],
-  ['/mothbal', '/about/mothball', 'alias'],
+  ['/mothbal', '/about/mothball', 'nearAlias'],
   ['//pricing//', '/pricing'],
   ['/blog', '/blog', 'exact'],
   ['/stmaps', '/stamps', 'swapped'],
   ['/trak', '/track', 'dropped'],
   ['/postcrads', '/postcards', 'swapped'],
   ['/carrers', '/careers', 'wrong'],
+  // Red-team additions
+  ['/home', '/', 'alias'],
+  ['/index', '/', 'alias'],
+  ['/index.php', '/', 'ext'],
+  ['/संपर्क', '/contact', 'alias'],
+  ['/postage-rates', '/pricing', 'alias'],
+  ['/blog/moth', '/blog/moth-care', 'short'],
+  ['/dead', '/dead-letters', 'short'],
+  ['/blog/how-to', '/blog/how-to-address-a-letter', 'short'],
+  ['/track-a-letter', '/track', 'alias'],
+  ['/track-my-parcel', '/track', 'extraSegment'],
+  ['/track/12345', '/track', 'extraSegment'],
+  ['/stamps/rare', '/stamps', 'extraSegment'],
+  ['/faqs', '/faq', 'extra'],
+  ['/stamp', '/stamps', 'dropped'],
+  ['/price', '/pricing', 'alias'],
+  ['/prcing-plans', '/pricing', 'nearAlias'],
+  ['/moth', '/about/mothball', 'alias'],
 ];
 
 for (const [input, best, kind] of FOUND) {
@@ -70,6 +88,32 @@ for (const input of ['/asdfghjk', '/this-does-not-exist', '/qwzx/vbnm/plok']) {
 for (const input of ['/wp-admin', '/.env', '/wp-login.php', '/.git/config']) {
   test(`bot: ${input}`, () => assert.equal(guess(input, ledger).status, 'bot'));
 }
+
+for (const input of ['/-', '/---', '/.', '/a.b.c', '/über', '/gnicirp', '/login', '/user/profile']) {
+  test(`noise is not mistaken for a page: ${input}`, () => assert.notEqual(guess(input, ledger).status, 'found'));
+}
+
+test('asking for the 404 page itself gets its own answer', () => {
+  for (const p of ['/404', '/404.html', '/not-found']) {
+    const g = guess(p, ledger);
+    assert.equal(g.status, 'none');
+    assert.equal(g.explanation.kind, 'meta');
+  }
+});
+
+test('tiles are only offered together with a tile explanation', () => {
+  for (const [input] of FOUND) {
+    const g = guess(input, ledger);
+    const tileKind = ['dropped', 'extra', 'swapped', 'wrong', 'several'].includes(g.explanation.kind);
+    assert.equal(g.edits.length > 0, tileKind, `${input}: ${g.explanation.kind} with ${g.edits.length} edits`);
+  }
+});
+
+test('a near-alias quotes what was typed, not only the alias', () => {
+  const g = guess('/teem', ledger);
+  assert.equal(g.explanation.typed, 'teem');
+  assert.equal(g.explanation.word, 'team');
+});
 
 test('emoji path is none with the emoji kind', () => {
   const g = guess('/%F0%9F%99%82', ledger);

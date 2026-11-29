@@ -20,6 +20,9 @@ export function setLang(lang) {
 export const lang = () => current;
 export const languages = () => SUPPORTED;
 
+/** True when the current language (or English) has this key. */
+export const has = (key) => key in (STRINGS[current] || {}) || key in STRINGS.en;
+
 export function t(key, vars = {}) {
   const table = STRINGS[current] || STRINGS.en;
   const raw = table[key] ?? STRINGS.en[key] ?? key;

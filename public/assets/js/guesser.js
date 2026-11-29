@@ -137,13 +137,17 @@ export function applyEdits(typed, edits) {
   return chars.join('');
 }
 
+const slug = (w) => fold(lower(String(w))).replace(/[\s_+.]+/g, '-');
+
 function prepare(ledger) {
   if (ledger._prepared) return ledger._prepared;
   const pages = ledger.pages.map((p, order) => {
     const path = p.path.replace(/^\//, '');
     const segs = path ? path.split('/') : [];
     const children = ledger.pages.some((q) => path && q.path.startsWith('/' + path + '/'));
-    const words = new Set([...(p.aliases || []), ...Object.values(p.keywords || {}).flat()].map((w) => fold(lower(w))));
+    // Everything a person might call this page: aliases, keywords and its titles in every language.
+    const words = new Set([...(p.aliases || []), ...Object.values(p.keywords || {}).flat(), ...Object.values(p.title || {})].map(slug));
+    words.delete(path);
     return { page: p, order, path, children, segs, last: segs[segs.length - 1] || '', tokens: path.split(/[/-]/).filter(Boolean), words };
   });
   Object.defineProperty(ledger, '_prepared', { value: pages, enumerable: false });
@@ -151,25 +155,28 @@ function prepare(ledger) {
 }
 
 const near = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && osa(a, b) <= 1);
+/** One slip away from a known word. The first letter must match ("rare" is not "care", "hello" is not "sello"). */
+const nearWord = (w, x) => w.length >= 4 && x.length >= 4 && w[0] === x[0] && osa(w, x) <= 1;
 
-function aliasScore(input, entry) {
-  const last = fold(input.segs[input.segs.length - 1] || '');
-  const whole = input.folded;
-  let best = 0;
-  let word = '';
+const META = new Set(['404', 'not-found', 'notfound', 'page-not-found', 'error', 'error-404', '404-page']);
+
+function aliasScore(inSegs, entry) {
+  const last = inSegs[inSegs.length - 1] || '';
+  const whole = inSegs.join('-');
+  const single = inSegs.length === 1;
+  let best = { score: 0 };
+  const consider = (score, word, how) => {
+    if (score > best.score) best = { score, word, how };
+  };
   for (const w of entry.words) {
-    if (w === whole || w === last) return { score: 1, word: w, exact: true };
-    if (w.length >= 4 && (osa(w, last) <= 1 || osa(w, whole) <= 1) && best < 0.9) { best = 0.9; word = w; }
+    if (w === whole) consider(1, w, 'alias');
+    else if (w === last) consider(single ? 1 : 0.75, w, 'alias');
+    else if (nearWord(w, whole) || nearWord(w, last)) consider(single ? 0.9 : 0.7, w, 'nearAlias');
   }
-  if (best < 0.9 && input.segs.length === 1) {
-    for (const t of last.split('-')) {
-      if (t.length < 3) continue;
-      for (const w of entry.words) {
-        if (w === t && best < 0.84) { best = 0.84; word = w; }
-      }
-    }
+  if (single && best.score < 0.8) {
+    for (const t of last.split('-')) if (t.length >= 3 && entry.words.has(t)) consider(0.8, t, 'alias');
   }
-  return { score: best, word, exact: best === 0.84 };
+  return best;
 }
 
 function tokenOverlap(a, b) {
@@ -183,41 +190,35 @@ function tokenOverlap(a, b) {
 function scorePage(input, entry) {
   const inPath = input.folded;
   const inSegs = inPath ? inPath.split('/') : [];
+  const al = aliasScore(inSegs, entry);
+  if (!entry.path) return { score: al.score, how: al.how, word: al.word }; // the front counter: by name only
   if (inPath === entry.path) return { score: 1, how: 'exact' };
-  const simPath = sim(inPath, entry.path);
-  const simLast = sim(inSegs[inSegs.length - 1] || '', entry.last);
-  const tokens = inPath.split(/[/-]/).filter(Boolean);
-  const overlap = tokenOverlap(tokens, entry.tokens);
-  let score = 0.55 * simPath + 0.3 * simLast + 0.15 * overlap;
-  let how = 'path';
+  const last = inSegs[inSegs.length - 1] || '';
+  let score = 0.55 * sim(inPath, entry.path) + 0.3 * sim(last, entry.last) + 0.15 * tokenOverlap(inPath.split(/[/-]/).filter(Boolean), entry.tokens);
+  let out = { score, how: 'path' };
+  const better = (sc, how, extra = {}) => {
+    if (sc > out.score) out = { score: sc, how, ...extra };
+  };
+  // Right page, extra rooms: /track/12345, /blog/moth-care/comments
   if (entry.segs.length && inSegs.length > entry.segs.length) {
     const trimmed = inSegs.slice(0, entry.segs.length).join('/');
     const sp = sim(trimmed, entry.path) * (entry.children ? 0.6 : 0.95);
-    if (sp > score) { score = sp; how = trimmed === entry.path ? 'extraSegment' : 'prefixPath'; }
+    better(sp, trimmed === entry.path ? 'extraSegment' : 'prefixPath', { extra: '/' + input.segs.slice(entry.segs.length).join('/') });
   }
-  const al = aliasScore({ segs: inSegs, folded: inPath }, entry);
-  if (al.score > score) return { score: al.score, how: al.exact ? 'alias' : 'nearAlias', word: al.word };
-  return { score, how };
-}
-
-function explain(input, best, how, word) {
-  const notes = input.notes;
-  const target = best.path;
-  if (how === 'exact') {
-    if (notes.ext) return { kind: 'ext', ext: notes.ext };
-    if (notes.caseChanged) return { kind: 'case' };
-    return { kind: 'exact' };
-  }
-  if (how === 'alias') return { kind: 'alias', word, title: best.page.title };
-  if (how === 'extraSegment') return { kind: 'extraSegment', extra: '/' + input.segs.slice(best.segs.length).join('/') };
-  return null;
+  // Right page, extra words: /track-a-letter, /contact-form
+  if (inPath.startsWith(entry.path + '-')) better(0.9, 'extraSegment', { extra: inPath.slice(entry.path.length) });
+  // Stopped too early: /blog/moth → /blog/moth-care, /dead → /dead-letters
+  if (inPath.length >= 3 && entry.path.startsWith(inPath + '-')) better(0.86, 'short', { rest: entry.path.slice(inPath.length) });
+  else if (inSegs.length === 1 && last.length >= 3 && entry.last.startsWith(last + '-')) better(0.8, 'short', { rest: entry.last.slice(last.length) });
+  if (al.score > out.score) out = { score: al.score, how: al.how, word: al.word };
+  return out;
 }
 
 /** Find the single differing segment between input and page, and its edit script (1-3 edits). */
 function segmentEdits(input, entry) {
   const a = input.segs.map(fold);
   const b = entry.segs;
-  if (a.length !== b.length) return null;
+  if (!b.length || a.length !== b.length) return null;
   let diff = -1;
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) {
@@ -242,6 +243,22 @@ function kindFromEdits(edits) {
   return { kind: 'wrong', typed: e.was, meant: e.ch };
 }
 
+/** Why we think so, in a form the copy can turn into one of Mothball's lines. Tiles win when they exist. */
+function explain(input, hit, seg) {
+  const { e, how } = hit;
+  const title = e.page.title;
+  if (how === 'exact') {
+    if (input.notes.ext) return { kind: 'ext', ext: input.notes.ext };
+    return { kind: input.notes.caseChanged ? 'case' : 'exact' };
+  }
+  if (how === 'alias') return seg && seg.edits.length === 1 ? kindFromEdits(seg.edits) : { kind: 'alias', word: hit.word, title };
+  if (seg) return kindFromEdits(seg.edits);
+  if (how === 'extraSegment') return { kind: 'extraSegment', extra: hit.extra };
+  if (how === 'nearAlias') return { kind: 'nearAlias', typed: input.segs[input.segs.length - 1], word: hit.word, title };
+  if (how === 'short') return { kind: 'short', rest: hit.rest };
+  return { kind: 'smudged', title };
+}
+
 /**
  * Guess what the visitor meant.
  * @returns {{status:'found'|'maybe'|'none'|'bot', input:string, raw:string, best?:object, candidates:object[],
@@ -255,12 +272,18 @@ export function guess(rawPath, ledger) {
   }
   const entries = prepare(ledger);
   if (!input.path) {
+    // Only a bare "/" or an index file means the front counter; "/-" or "/." is just noise.
     const home = entries.find((e) => e.path === '');
-    if (home) return { ...base, status: 'found', best: home.page, candidates: [home.page], score: 1, explanation: { kind: input.notes.ext ? 'ext' : 'exact', ext: input.notes.ext } };
+    const bare = /^\/*$/.test(input.raw.split(/[?#]/)[0]);
+    if (home && (bare || input.notes.ext)) {
+      return { ...base, status: 'found', best: home.page, candidates: [home.page], score: 1, explanation: input.notes.ext ? { kind: 'ext', ext: input.notes.ext } : { kind: 'exact' } };
+    }
+    return { ...base, status: 'none', explanation: { kind: 'nonsense' } };
   }
   if (PICTO_RE.test(input.path) && !LETTER_RE.test(input.path.replace(PICTO_RE, ''))) {
     return { ...base, status: 'none', explanation: { kind: 'emoji' } };
   }
+  if (META.has(input.folded)) return { ...base, status: 'none', explanation: { kind: 'meta' } };
 
   // Very short inputs: only prefix suggestions, never a confident answer.
   if (input.folded.replace(/[/-]/g, '').length <= 2) {
@@ -272,18 +295,16 @@ export function guess(rawPath, ledger) {
   }
 
   const scored = entries
-    .filter((e) => e.path)
     .map((e) => ({ e, ...scorePage(input, e) }))
     .sort((x, y) => y.score - x.score || x.e.path.length - y.e.path.length || x.e.order - y.e.order);
 
   const [first, second] = scored;
   const strong = scored.filter((s) => s.score >= 0.6).length;
   const clear = !second || second.score <= first.score - THRESHOLDS.margin + 1e-9 || strong <= 1;
-  const firstSeg = first.score >= 0.7 ? segmentEdits(input, first.e) : null;
-  if ((first.score >= THRESHOLDS.found || firstSeg) && clear) {
-    const seg = firstSeg || segmentEdits(input, first.e);
-    let explanation = first.how === 'nearAlias' && !seg ? { kind: 'alias', word: first.word, title: first.e.page.title } : explain(input, first.e, first.how, first.word);
-    if (!explanation) explanation = seg ? kindFromEdits(seg.edits) : { kind: 'several', count: osa(input.folded, first.e.path) };
+  const seg = first.score >= 0.7 && first.how !== 'exact' ? segmentEdits(input, first.e) : null;
+  if ((first.score >= THRESHOLDS.found || seg) && clear) {
+    const explanation = explain(input, first, seg);
+    const tiles = seg && ['dropped', 'extra', 'swapped', 'wrong', 'several'].includes(explanation.kind);
     return {
       ...base,
       status: 'found',
@@ -291,7 +312,7 @@ export function guess(rawPath, ledger) {
       candidates: scored.slice(0, 3).filter((s) => s.score >= THRESHOLDS.maybe).map((s) => s.e.page),
       score: Math.round(first.score * 1000) / 1000,
       explanation,
-      ...(seg && first.how !== 'alias' ? seg : {}),
+      ...(tiles ? seg : {}),
     };
   }
   const maybes = scored.filter((s) => s.score >= THRESHOLDS.maybe).slice(0, 3);
