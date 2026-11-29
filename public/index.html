@@ -5,33 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <title>Front counter — Bureau of Lost Pages</title>
-  <meta name="description" content="A pocket post office for links that went astray. Try a broken address and watch Mothball forward it.">
+  <meta name="description" content="A pocket post office for links that went astray. Type an address that doesn't exist and Mothball, the postal moth, will forward your letter.">
   <meta name="theme-color" content="#fff3c4">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/patrick-hand-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap topbar">
-    <a class="brand" href="/" aria-current="page">
-      <svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#fff3c4" stroke="currentColor" stroke-width="4" d="M6 16h52v34H6z"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M6 16l26 20 26-20"/></svg>
-      Bureau of Lost Pages
-    </a>
+    <a class="brand" href="/" aria-current="page"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#fff3c4" stroke="currentColor" stroke-width="4" d="M6 16h52v34H6z"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M6 16l26 20 26-20"/></svg> Bureau of Lost Pages</a>
+    <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
-  <main id="main" class="wrap">
-    <h1>The front counter</h1>
-    <p>We're a pocket post office for links that went astray. When an address doesn't exist, the letter comes to us, and Mothball, our postal moth, works out where the page moved.</p>
-    <h2>Try a broken address</h2>
-    <ul>
-      <li><a href="/prcing">/prcing</a> (a letter fell out)</li>
-      <li><a href="/abuot">/abuot</a> (two letters swapped)</li>
-      <li><a href="/contactt">/contactt</a> (one letter too many)</li>
-      <li><a href="/this-does-not-exist">/this-does-not-exist</a> (no forwarding address)</li>
-    </ul>
-    <p><a href="/sitemap">Every page we have</a></p>
+
+  <main id="main" class="wrap page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__text">
+        <p class="page__kicker">A pocket post office for links that went astray</p>
+        <h1 id="hero-title">The front counter</h1>
+        <p class="page__blurb">When someone types an address that doesn't exist, the letter comes back to us. Mothball, our postal moth, reads the address with you, finds the letter that fell out, and forwards it to the page that moved.</p>
+        <p><a class="btn btn--ink" href="/prcing">Send a letter to the wrong address</a></p>
+      </div>
+      <img class="hero__art" src="/assets/img/counter.svg" width="400" height="300" alt="Mothball, a small postal moth in a red cap, behind the post office counter">
+    </section>
+
+    <section aria-labelledby="try-title">
+      <h2 id="try-title">Letters that will come back</h2>
+      <p>Each of these addresses is wrong in a different way. Open one and ring the bell.</p>
+      <ul class="letters">
+        <li><a class="mini-letter" href="/prcing"><span class="mini-letter__to">/prcing</span><span class="mini-letter__why">a letter fell out</span></a></li>
+        <li><a class="mini-letter" href="/abuot"><span class="mini-letter__to">/abuot</span><span class="mini-letter__why">two letters swapped</span></a></li>
+        <li><a class="mini-letter" href="/contactt"><span class="mini-letter__to">/contactt</span><span class="mini-letter__why">one letter too many</span></a></li>
+        <li><a class="mini-letter" href="/blog/moth-cair"><span class="mini-letter__to">/blog/moth-cair</span><span class="mini-letter__why">two letters out of place</span></a></li>
+        <li><a class="mini-letter" href="/cost"><span class="mini-letter__to">/cost</span><span class="mini-letter__why">right place, other name</span></a></li>
+        <li><a class="mini-letter" href="/pr"><span class="mini-letter__to">/pr</span><span class="mini-letter__why">smudged: could be a few</span></a></li>
+        <li><a class="mini-letter" href="/this-does-not-exist"><span class="mini-letter__to">/this-does-not-exist</span><span class="mini-letter__why">no forwarding address</span></a></li>
+        <li><a class="mini-letter" href="/404"><span class="mini-letter__to">/404</span><span class="mini-letter__why">a letter to the 404 itself</span></a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="how-title">
+      <h2 id="how-title">How forwarding works</h2>
+      <ol class="steps">
+        <li><strong>Ring the bell.</strong> Mothball reads the pencilled address on your returned letter.</li>
+        <li><strong>Fix the address.</strong> Put the dropped letter back, pluck out the extra one, or swap two.</li>
+        <li><strong>Lift the flap.</strong> He stamps it FORWARDED, and the page that moved has left you a note.</li>
+      </ol>
+      <p><a href="/forwarding">More about forwarding</a> · <a href="/sitemap">Every page we have</a> · <a href="/postcards">Postcards from the lost</a></p>
+    </section>
   </main>
+
   <footer class="wrap page-footer">
-    <p>Bureau of Lost Pages · made for the haX.baby 404 Hackathon.</p>
+    <p>Bureau of Lost Pages · made for the haX.baby 404 Hackathon by Harsh Bhanushali.</p>
   </footer>
 </body>
 </html>

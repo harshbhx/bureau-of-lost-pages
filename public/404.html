@@ -123,6 +123,11 @@
           <rect x="0" y="204" width="400" height="14" rx="3" fill="#e2a33c" stroke="#36323f" stroke-width="2.5"/>
           <rect x="6" y="218" width="388" height="82" fill="#f4d47a" stroke="#36323f" stroke-width="2.5"/>
           <g fill="none" stroke="#d9a93c" stroke-width="2"><rect x="24" y="232" width="104" height="54" rx="6"/><rect x="148" y="232" width="104" height="54" rx="6"/><rect x="272" y="232" width="104" height="54" rx="6"/></g>
+          <g fill="none" stroke="#c8962f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(60 248)"><rect width="32" height="22" rx="2"/><path d="M0 0l16 12 16-12"/></g>
+            <g transform="translate(186 245)"><rect width="28" height="28" rx="2" stroke-dasharray="3 3"/><path d="M14 9c-2-4-8-3-8 1.5S14 20 14 20s8-5 8-9.500S16 5 14 9z"/></g>
+            <g transform="translate(306 250)"><path d="M18 8C14 0 4-1 2 4c-1.500 4 3 8 9 8-4.500 1-6.500 4.500-3.500 6.500s7.500-1.500 10.500-6.500c3 5 7.500 8.500 10.500 6.500s1-5.500-3.500-6.500c6 0 10.500-4 9-8C32-1 22 0 18 8z"/></g>
+          </g>
           <path d="M6 218q12 10 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="#fbd3d3" stroke="#36323f" stroke-width="2"/>
         </svg>
 
@@ -145,12 +150,13 @@
           <div class="envelope__note" id="note" hidden tabindex="-1"></div>
           <div class="envelope__body">
             <div class="envelope__flap" aria-hidden="true"></div>
+            <div class="stamper" aria-hidden="true"></div>
             <div class="postmark" aria-hidden="true"><span data-i18n="postmark.top">Returned</span><b>404</b><span id="postmark-date">—</span></div>
             <div class="stamp-slot" aria-hidden="true"></div>
             <p class="stamp" id="stamp" hidden></p>
             <p class="envelope__label" data-i18n="letter.to">To:</p>
             <div class="address" id="address" role="group" aria-label="Address on the envelope"><span class="address__text">(the address you typed)</span></div>
-            <p class="envelope__from" data-i18n="letter.from">From: you, just now</p>
+            <p class="envelope__from"><span data-i18n="letter.from">From: you, just now</span> <span class="envelope__no" id="letter-no"></span></p>
           </div>
         </div>
         <div class="letter__actions" id="actions">

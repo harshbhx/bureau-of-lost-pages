@@ -9,3 +9,67 @@
 .page-list li { background: var(--card); border: 2px dashed var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; }
 .page-list code { display: block; font-family: var(--font-mono); font-size: 0.85rem; color: var(--pencil-soft); }
 .page-list li[hidden] { display: none; }
+
+/* Home page: the counter illustration and the letters that will come back. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: center; margin-bottom: 1rem; }
+@media (min-width: 52rem) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+.hero__art { width: 100%; height: auto; background: var(--card); border: 2.5px solid var(--pencil); border-radius: var(--radius); box-shadow: var(--shadow); }
+.page h2 { color: var(--pencil); margin: 2rem 0 0.4rem; }
+.letters { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.mini-letter {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  min-height: 6.4rem;
+  padding: 1.5rem 1rem 0.9rem;
+  background: var(--card);
+  border: 9px solid transparent;
+  border-image: repeating-linear-gradient(-45deg, var(--ink) 0 12px, var(--card) 12px 20px, var(--sky) 20px 32px, var(--card) 32px 40px) 9;
+  outline: 2.5px solid var(--pencil);
+  box-shadow: var(--shadow);
+  color: var(--pencil);
+  text-decoration: none;
+  transition: transform 0.15s var(--ease-out);
+}
+.mini-letter:hover { transform: translateY(-3px) rotate(-1deg); color: var(--pencil); }
+.mini-letter:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.mini-letter__to { font: 1.6rem/1.1 var(--font-hand); overflow-wrap: anywhere; }
+.mini-letter__why { font-size: 0.9rem; color: var(--pencil-soft); }
+.mini-letter::after {
+  content: '404';
+  position: absolute;
+  top: 0.3rem;
+  right: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  border: 2px double var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 700 0.65rem/1.2 var(--font-mono);
+  transform: rotate(8deg);
+}
+.steps { padding-left: 1.2rem; max-width: 42rem; }
+.steps li { margin-bottom: 0.4rem; }
+
+/* "Delivered by Mothball": shown once when you arrive through a forwarding note. */
+.delivered {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: 0 0 1.2rem;
+  padding: 0.7rem 1rem;
+  background: #dff1e6;
+  border: 2.5px solid var(--pencil);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  animation: delivered-in 0.5s var(--ease-spring);
+}
+.delivered strong { color: #1f5a3c; }
+.delivered span { flex: 1 1 14rem; }
+@keyframes delivered-in { from { transform: translateY(-14px) rotate(-1deg); opacity: 0; } }
+
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('/assets/fonts/patrick-hand-latin-400.woff2') format('woff2');
+  font-display: swap;
+}

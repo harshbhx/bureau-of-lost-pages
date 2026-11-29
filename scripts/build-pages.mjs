@@ -28,7 +28,8 @@ function shell({ title, description, body, current, scripts = '' }) {
   <meta name="theme-color" content="#fff3c4">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/base.css">
-  <link rel="stylesheet" href="/assets/css/site.css">${scripts}
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>${scripts}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -93,6 +94,20 @@ await write('search.html', shell({
     ${list(ledger.pages).replace('<ul class="page-list">', '<ul class="page-list" id="search-results">')}`,
 }));
 
+// The counter illustration for the home page is cut out of 404.html, so the art has one source.
+{
+  const page = await readFile(join(pub, '404.html'), 'utf8');
+  const m = page.match(/<svg class="scene__art"[^>]*>([\s\S]*?)<\/svg>/);
+  if (!m) throw new Error('scene SVG not found in 404.html');
+  // As a plain image there is no stylesheet to hide the alternate expressions, so drop them here.
+  const still = m[1]
+    .replace(/<g class="mb__lids"[\s\S]*?<\/g>/, '')
+    .replace(/<ellipse class="mb__mouth mb__mouth--o"[^>]*\/>/, '')
+    .replace(/<path class="mb__mouth mb__mouth--wavy"[^>]*\/>/, '')
+    .replace(/\n\s+/g, '\n');
+  await write('assets/img/counter.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${still}</svg>\n`);
+}
+
 // 404.html blocks between markers.
 const f404 = join(pub, '404.html');
 let html = await readFile(f404, 'utf8');
@@ -105,4 +120,4 @@ swap('LEDGER-LIST', `    <h2>Every page we have</h2>\n    ${list(ledger.pages)}`
 swap('LEDGER-JSON', `  <script type="application/json" id="ledger-data">${JSON.stringify(ledger).replace(/</g, '\\u003c')}</script>`);
 await writeFile(f404, html);
 
-console.log(`built ${count} pages + sitemap + search; 404.html blocks updated`);
+console.log(`built ${count} pages + sitemap + search + counter.svg; 404.html blocks updated`);

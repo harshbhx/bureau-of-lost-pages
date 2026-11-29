@@ -2,7 +2,7 @@
 // Online, every request goes to the network first and passes through unchanged (a 404 stays a 404).
 // Offline, real pages come from the cache, and any unknown address gets the cached 404 page with status 404.
 
-const CACHE = 'bolp-v1';
+const CACHE = 'bolp-v2';
 const ASSETS = [
   '/',
   '/sitemap',
@@ -14,7 +14,8 @@ const ASSETS = [
   '/assets/img/favicon.svg',
   '/assets/fonts/patrick-hand-latin-400.woff2',
   '/assets/fonts/courier-prime-latin-700.woff2',
-  ...['main', 'guesser', 'i18n', 'strings', 'mothball', 'letters', 'jar', 'postcards', 'api', 'sanitize', 'seed', 'memory', 'sound', 'voice', 'secret', 'album', 'search']
+  '/assets/img/counter.svg',
+  ...['site', 'main', 'guesser', 'i18n', 'strings', 'mothball', 'letters', 'jar', 'postcards', 'api', 'sanitize', 'seed', 'memory', 'sound', 'voice', 'secret', 'album', 'search']
     .map((m) => `/assets/js/${m}.js`),
 ];
 

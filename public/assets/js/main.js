@@ -13,6 +13,7 @@ import { sound, wireSounds } from './sound.js';
 import { voice } from './voice.js';
 import { createAlbum } from './album.js';
 import { watchSecret } from './secret.js';
+import { seedFrom } from './seed.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,6 +86,8 @@ async function boot() {
     if (g.status === 'bot') return ['clerk.idleBot'];
     if (visit >= 3) return ['clerk.idleRegular', { n: visit }];
     if (visit === 2 && lastLost) return ['clerk.idleBack', { last: lastLost }];
+    const hour = new Date().getHours(); // the visitor's own clock
+    if (hour >= 23 || hour < 5) return ['clerk.idleNight'];
     return ['clerk.idle'];
   };
   let lastLine = [];
@@ -98,7 +101,9 @@ async function boot() {
   address.replaceChildren(el('span', shown, 'address__text'));
   address.setAttribute('aria-label', t('letter.addressLabel', { address: shown }));
 
+  const letterNo = seedFrom(g.input).letterNo;
   function renderPostmark() {
+    $('letter-no').textContent = t('letter.no', { no: `404-${letterNo}` });
     try {
       $('postmark-date').textContent = new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short' }).format(new Date());
     } catch {
@@ -144,17 +149,41 @@ async function boot() {
     stamp.dataset.kind = kind;
     stamp.textContent = t(`stamp.${kind}`);
     stamp.hidden = false;
-    if (!reducedMotion()) {
-      stamp.classList.remove('is-landing');
-      void stamp.offsetWidth;
-      stamp.classList.add('is-landing');
-      setTimeout(() => {
-        envelope.classList.remove('is-bumped');
-        void envelope.offsetWidth;
-        envelope.classList.add('is-bumped');
-      }, 180);
+    if (reducedMotion()) return emit('stamp', { kind });
+    // The rubber stamp comes down, the ink lands a beat later, and the envelope takes the knock.
+    for (const [node, cls] of [[envelope, 'is-stamping'], [stamp, 'is-landing']]) {
+      node.classList.remove(cls);
+      void node.offsetWidth;
+      node.classList.add(cls);
     }
-    emit('stamp', { kind });
+    setTimeout(() => {
+      envelope.classList.remove('is-bumped');
+      void envelope.offsetWidth;
+      envelope.classList.add('is-bumped');
+      emit('stamp', { kind });
+      if (kind === 'found') burst(stamp, g.best.path.replace(/[^a-z]/g, ''));
+    }, 200);
+  }
+
+  /** A few letters of the right address pop out of the fresh stamp. Decoration only. */
+  function burst(from, letters) {
+    if (!from.animate || !letters) return;
+    const r = from.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    [...letters].slice(0, 8).forEach((ch, i, all) => {
+      const s = el('span', ch, 'burst');
+      s.setAttribute('aria-hidden', 'true');
+      document.body.append(s);
+      const angle = (i / all.length) * Math.PI * 2 - Math.PI / 2;
+      const dx = Math.cos(angle) * (60 + (i % 3) * 18);
+      const dy = Math.sin(angle) * (50 + (i % 2) * 22);
+      s.animate([
+        { transform: `translate(${x}px, ${y}px) scale(0.4)`, opacity: 0 },
+        { transform: `translate(${x + dx * 0.7}px, ${y + dy * 0.7}px) scale(1.2) rotate(${(i % 2 ? 1 : -1) * 25}deg)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(${x + dx}px, ${y + dy + 26}px) scale(0.9) rotate(${(i % 2 ? 1 : -1) * 60}deg)`, opacity: 0 },
+      ], { duration: 900, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.then(() => s.remove(), () => s.remove());
+    });
   }
 
   function offerLift() {
@@ -219,7 +248,16 @@ async function boot() {
         el('p', t('note.sign', { title: title(p) }), 'sig'),
       );
       const go = el('p', null, 'note__go');
-      go.append(link(p.path, t('note.go'), 'btn btn--ink'));
+      const deliver = link(p.path, t('note.go'), 'btn btn--ink');
+      // Tell the destination page (this tab only) that Mothball delivered this letter.
+      deliver.addEventListener('click', () => {
+        try {
+          sessionStorage.setItem('bolp:delivered', JSON.stringify({ from: g.input.slice(0, 60), to: p.path, at: Date.now() }));
+        } catch {
+          /* no storage, no banner; the link still works */
+        }
+      });
+      go.append(deliver);
       note.append(go);
       return;
     }
