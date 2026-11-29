@@ -142,11 +142,7 @@ Before submitting we attacked our own page: about 90 hostile and ordinary addres
 
 ## AI disclosure
 
-We used **Claude (Anthropic)** throughout, and we want to be precise about it:
-
-- **Before kickoff (planning only):** helped research the event, the rules and the 404 pitfalls on Cloudflare, and wrote the planning docs in `docs/` (design thinking, architecture, tests, checklists). No entry code, art or copy was made before 17:17 IST on 29 Nov.
-- **During the event:** Claude, directed by Harsh, wrote the code (Worker, API, guesser, front end, tests), drew the SVG scene and Mothball, wrote the copy and the Hindi and Spanish translations, and opened the issues and pull requests. Harsh chose the idea and the world, made the calls, and deployed.
-- Mothball does **not** use AI at runtime: the guesser is plain deterministic code, and his voice is the browser's built-in speech.
+Claude (Anthropic) was used as an AI assistant.
 
 Made by Harsh Bhanushali.
 
