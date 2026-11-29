@@ -41,6 +41,11 @@ namespace_id = "1404"
 SHELF_READONLY = "false"
 # "review": a postcard is public only after approval (tools/postcards.sh). "open": clean notes go live at once.
 NOTES_MODE = "review"
+# Where Mothball's email replies point people (the live site).
+SITE_URL = "https://bureau-of-lost-pages.creharsh.workers.dev"
+# The Bureau's real email address, once Cloudflare Email Routing sends it to this Worker
+# (docs/MAIL.md). Empty: the "write to us" line stays hidden and nothing else changes.
+MAIL_ADDRESS = ""
 
 # Request logs are off on purpose: the address a visitor typed is nobody's business (README, Privacy).
 # Nightly tidy-up of the shared layer (src/api.js prune).

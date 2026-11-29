@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>The engine room — Bureau of Lost Pages</title>
+  <meta name="description" content="The pipes and machines behind the counter, each one shown working for you right now.">
+  <meta name="theme-color" content="#fff3c4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bureau of Lost Pages">
+  <meta property="og:url" content="/engine-room">
+  <meta property="og:title" content="The engine room — Bureau of Lost Pages">
+  <meta property="og:description" content="The pipes and machines behind the counter, each one shown working for you right now.">
+  <meta property="og:image" content="/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="/assets/img/og.png">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>
+  <script type="module" src="/assets/js/engine.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap topbar">
+    <a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#fff3c4" stroke="currentColor" stroke-width="4" d="M6 16h52v34H6z"/><path fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M6 16l26 20 26-20"/></svg> Bureau of Lost Pages</a>
+    <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
+  </header>
+  <main id="main" class="wrap page">
+    <p class="page__kicker">Filed under <code>/engine-room</code></p>
+    <h1>The engine room</h1>
+    <p class="page__blurb">The pipes and machines behind the counter, each one shown working for you right now.</p>
+    <ol class="engine">
+      <li class="machine"><h2>The sorting office <span class="machine__part">Cloudflare Workers + static assets</span></h2>
+        <p>Your request was sorted at <b data-engine="office">a Cloudflare data centre near you</b>. Every real page is a file served from there; every unknown address goes to the counter with a real <code>404</code> status.</p></li>
+      <li class="machine"><h2>The address reader <span class="machine__part">HTMLRewriter</span></h2>
+        <p>Before a 404 page reaches you, the Worker reads the address, runs Mothball's guesser and writes the answer into the page while it streams, postmarked <b data-engine="city">your city</b>. That is why the "Looking for…" link works with JavaScript off.</p></li>
+      <li class="machine"><h2>The live counter <span class="machine__part">Durable Objects + WebSocket hibernation</span></h2>
+        <p><b data-engine="here" id="engine-here">0</b> <span data-engine="herePeople" id="engine-people">people are</span> connected to the counter right now. <b data-engine="today" id="engine-today">0</b> letters came back from around the world today. The latest: <span data-engine="last" id="engine-last">none yet today</span>.</p></li>
+      <li class="machine"><h2>The filing cabinets <span class="machine__part">D1</span></h2>
+        <p><b data-engine="lettersTonight">0</b> single letters in the Dead Letter Jar tonight (<b data-engine="lettersAll">0</b> in all), <b data-engine="exhibits">0</b> exhibits in <a href="/dead-letters">the museum</a>, and <b data-engine="postcards">0</b> <span data-engine="postcardsWord">postcards</span> on the wall.</p></li>
+      <li class="machine"><h2>The doorman <span class="machine__part">Rate Limiting binding</span></h2>
+        <p>Each visitor can post ten letters or postcards a minute. The key is a salted hash that changes every night, so nobody's address is kept.</p></li>
+      <li class="machine"><h2>The night cleaner <span class="machine__part">Cron Triggers</span></h2>
+        <p>Last tidy-up: <span data-engine="tidy">it runs at 00:17 UTC every night</span>. It throws out hidden postcards, old jar nights and the oldest exhibits.</p></li>
+      <li class="machine"><h2>The letterbox <span class="machine__part">Email Routing + Email Workers</span></h2>
+        <p>The Bureau's email address: <b data-engine="mail">not connected yet</b>. Send it a lost address as the subject and Mothball writes back with a returned letter. Letters by email today: <b data-engine="mailToday">0</b>.</p></li>
+      <li class="machine"><h2>The quick courier <span class="machine__part">Speculation Rules</span></h2>
+        <p>The moment Mothball finds your page, the browser starts loading it in the background, so delivery feels instant.</p></li>
+      <li class="machine"><h2>The spare key <span class="machine__part">Service worker</span></h2>
+        <p>The counter still opens when you are offline, and a cached 404 still answers with a 404.</p></li>
+    </ol>
+    <p class="page__note" lang="hi">इंजन रूम — काउंटर के पीछे की पाइपें और मशीनें, हर एक अभी आपके लिए काम करती दिखती है।</p>
+    <p class="page__note" lang="es">La sala de máquinas — Las tuberías y máquinas detrás del mostrador, cada una trabajando para ti ahora mismo.</p>
+    <p><a class="btn" href="/">Back to the front counter</a></p>
+  </main>
+  <footer class="wrap page-footer">
+    <p><a href="/">Back to the front counter</a> · Bureau of Lost Pages, a pocket post office for links that went astray.</p>
+  </footer>
+</body>
+</html>

@@ -228,7 +228,7 @@ test('the page you are forwarded to says it was delivered, once', async ({ page 
   await expect(page.locator('.delivered')).toHaveCount(0);
 });
 
-for (const path of ['/', '/pricing', '/sitemap', '/search?q=moth']) {
+for (const path of ['/', '/pricing', '/sitemap', '/search?q=moth', '/dead-letters', '/engine-room']) {
   test(`real page ${path} passes axe and has no sideways scroll at 320 px`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const errors = watchErrors(page);
@@ -282,4 +282,10 @@ test('security headers: no framing, HSTS, Trusted Types, isolated opener', async
     expect(h['content-security-policy'], p).toContain("frame-ancestors 'none'");
     expect(h['content-security-policy'], p).toContain("require-trusted-types-for 'script'");
   }
+});
+
+test('engine room is filled on the edge', async ({ request }) => {
+  const html = await (await request.get('/engine-room')).text();
+  expect(html).toMatch(/data-engine="lettersTonight">\d+</);
+  expect(html).toMatch(/data-engine="here" id="engine-here">\d+</);
 });

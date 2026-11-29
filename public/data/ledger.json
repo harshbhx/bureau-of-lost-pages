@@ -276,9 +276,9 @@
     ]
    },
    "blurb": {
-    "en": "We never read your address out loud. The jar only keeps single letters.",
-    "hi": "हम आपका पता किसी को नहीं बताते। जार में बस अकेले अक्षर रहते हैं।",
-    "es": "Nunca leemos tu dirección en voz alta. El frasco solo guarda letras sueltas."
+    "en": "We never read your address out loud. The jar keeps single letters; the museum keeps only near misses of our own pages.",
+    "hi": "हम आपका पता किसी को नहीं बताते। जार में बस अकेले अक्षर रहते हैं; संग्रहालय में सिर्फ़ हमारे अपने पेजों के लगभग-सही पते।",
+    "es": "Nunca leemos tu dirección en voz alta. El frasco guarda letras sueltas; el museo, solo casi aciertos de nuestras propias páginas."
    }
   },
   {
@@ -693,29 +693,35 @@
   {
    "path": "/dead-letters",
    "title": {
-    "en": "The dead letter office",
+    "en": "The Dead Letter Office",
     "hi": "डेड लेटर ऑफ़िस",
-    "es": "La oficina de cartas muertas"
+    "es": "La Oficina de Cartas Muertas"
    },
    "aliases": [
     "dead-letter",
     "deadletters",
     "undeliverable",
-    "returned"
+    "returned",
+    "museum",
+    "404-museum",
+    "exhibits",
+    "hall"
    ],
    "keywords": {
     "hi": [
-     "वापस"
+     "वापस",
+     "संग्रहालय"
     ],
     "es": [
      "devueltas",
-     "cartas-muertas"
+     "cartas-muertas",
+     "museo"
     ]
    },
    "blurb": {
-    "en": "Where letters with no forwarding address rest. Gently.",
-    "hi": "जिन चिट्ठियों का कोई नया पता नहीं, वे यहाँ आराम करती हैं।",
-    "es": "Donde descansan, con cuidado, las cartas sin dirección de reenvío."
+    "en": "A museum of every address the internet got almost right. Your typo might be hanging here.",
+    "hi": "उन सभी पतों का संग्रहालय जो इंटरनेट ने लगभग सही लिखे। शायद आपकी गलती भी यहाँ टँगी हो।",
+    "es": "Un museo de cada dirección que internet casi escribió bien. Puede que tu errata esté colgada aquí."
    }
   },
   {
@@ -745,6 +751,39 @@
     "en": "Tiny doors, tiny keys, very tidy.",
     "hi": "छोटे दरवाज़े, छोटी चाबियाँ, बड़ी सफ़ाई।",
     "es": "Puertas diminutas, llaves diminutas, todo muy ordenado."
+   }
+  },
+  {
+   "path": "/engine-room",
+   "title": {
+    "en": "The engine room",
+    "hi": "इंजन रूम",
+    "es": "La sala de máquinas"
+   },
+   "aliases": [
+    "engine",
+    "engines",
+    "backstage",
+    "behind-the-scenes",
+    "how-it-is-built",
+    "stack",
+    "cloudflare",
+    "machine-room"
+   ],
+   "keywords": {
+    "hi": [
+     "इंजन",
+     "मशीन"
+    ],
+    "es": [
+     "maquinas",
+     "sala-de-maquinas"
+    ]
+   },
+   "blurb": {
+    "en": "The pipes and machines behind the counter, each one shown working for you right now.",
+    "hi": "काउंटर के पीछे की पाइपें और मशीनें, हर एक अभी आपके लिए काम करती दिखती है।",
+    "es": "Las tuberías y máquinas detrás del mostrador, cada una trabajando para ti ahora mismo."
    }
   },
   {
