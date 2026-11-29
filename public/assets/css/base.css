@@ -159,3 +159,22 @@ a:hover { color: var(--ink); }
 @media (forced-colors: active) {
   .btn { border: 2px solid ButtonText; }
 }
+
+/* Small toggle chips in the top bar (language, sound, voice). */
+.controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.langs { display: inline-flex; gap: 0.25rem; }
+.chip {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--pencil);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--pencil);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] { background: var(--pencil); color: var(--card); }
+.chip:hover { border-color: var(--ink); }
