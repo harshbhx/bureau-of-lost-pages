@@ -93,3 +93,93 @@ test('real pages return 200', async ({ request }) => {
   }
   for (const p of ['/404', '/404.html', '/api/nope']) expect((await request.get(p)).status(), p).toBe(404);
 });
+
+// ---------- Red-team regressions ----------
+const sideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+async function walk(page) {
+  await page.click('#bell');
+  await page.waitForTimeout(1200);
+  if (await page.locator('#fix-all').isVisible()) await page.click('#fix-all');
+  else if (await page.locator('.tile').count()) await page.locator('.tile').first().click({ force: true });
+  else if (await page.locator('#readdress').isVisible()) await page.click('#readdress');
+  await page.waitForTimeout(900);
+  if (await page.locator('#lift').isVisible()) await page.click('#lift');
+  await page.waitForTimeout(600);
+}
+
+for (const lng of ['en', 'hi', 'es']) {
+  test(`no sideways scroll at 320 px (${lng}), even with a very long address`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const path of ['/blog/moth-cair', '/this-is-a-very-long-address-that-does-not-exist-anywhere/and/keeps/going/forever']) {
+      await page.goto(path);
+      await page.click(`[data-lang="${lng}"]`);
+      expect(await sideScroll(page), `${path} on arrival`).toBeLessThanOrEqual(0);
+      await walk(page);
+      expect(await sideScroll(page), `${path} after the flow`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('no sideways scroll at 320 px with text doubled or spaced out', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/prcing');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await walk(page);
+  expect(await sideScroll(page)).toBeLessThanOrEqual(0);
+  await page.goto('/prcing');
+  await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }' });
+  await walk(page);
+  expect(await sideScroll(page)).toBeLessThanOrEqual(0);
+});
+
+test('without JavaScript nothing on the page is a dead control', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/prcing');
+  expect(await page.locator('button:visible').allTextContents()).toEqual(['Search']);
+  await expect(page.locator('#bell')).toBeHidden();
+  await ctx.close();
+});
+
+test('corrupted or blocked storage does not break the counter', async ({ browser }) => {
+  for (const init of [
+    () => localStorage.setItem('bolp:v1', '{"visits":"x","lost":"nope","stamps":5,"prefs":null}'),
+    () => Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } }),
+  ]) {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const errors = watchErrors(page);
+    await page.addInitScript(init);
+    await page.goto('/prcing');
+    await walk(page);
+    await expect(page.locator('#note a[href="/pricing"]')).toBeVisible();
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }
+});
+
+test('hostile addresses are shown as text, never as markup', async ({ page }) => {
+  let dialogs = 0;
+  page.on('dialog', (d) => { dialogs++; d.dismiss(); });
+  await page.goto('/%3Cimg%20src=x%20onerror=alert(1)%3E%3Cscript%3Ealert(2)%3C/script%3E?"><svg onload=alert(3)>');
+  await walk(page);
+  expect(await page.locator('main img, main script, main svg[onload]').count()).toBe(0);
+  expect(dialogs).toBe(0);
+});
+
+test('switching language while tiles are showing relabels the tiles', async ({ page }) => {
+  await page.goto('/blog/moth-cair');
+  await page.click('#bell');
+  await expect(page.locator('.tile').first()).toBeVisible();
+  await page.click('[data-lang="es"]');
+  await expect(page.locator('.tile').first()).toHaveAttribute('aria-label', /Cambiar/);
+});
+
+test('toggles keep one name and report their state with aria-pressed', async ({ page }) => {
+  await page.goto('/prcing');
+  const s = page.getByRole('button', { name: 'Sound' });
+  await expect(s).toHaveAttribute('aria-pressed', 'true');
+  await s.click();
+  await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');
+});
