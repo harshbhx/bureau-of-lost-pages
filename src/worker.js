@@ -3,7 +3,7 @@
 // Every non-API path goes to the asset binding, so unknown paths get 404.html with status 404.
 // /404 and /404.html are rerouted because that file exists and would otherwise answer 200.
 
-import { handleApi } from './api.js';
+import { handleApi, prune } from './api.js';
 import { fillCounter, absoluteCard } from './edge.js';
 
 export { LiveCounter } from './live.js';
@@ -33,4 +33,9 @@ export default {
     return res;
   },
 
+
+  // 00:17 UTC every night: forget hidden postcards after a week and jar nights after two months.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(prune(env));
+  },
 };

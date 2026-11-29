@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>404 · Address not found — Bureau of Lost Pages</title>
   <meta name="description" content="Return to sender: there is no page at this address. The Bureau of Lost Pages post office will help you find where it moved.">
@@ -22,6 +22,8 @@
   <link rel="preload" href="/assets/fonts/patrick-hand-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/office.css">
+  <!-- Prerender the page Mothball forwards you to as soon as the note appears, so delivery is instant. -->
+  <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".note__go a"},"eagerness":"eager"}],"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
 <!-- MODULES:START -->
   <link rel="modulepreload" href="/assets/js/album.js">
   <link rel="modulepreload" href="/assets/js/api.js">

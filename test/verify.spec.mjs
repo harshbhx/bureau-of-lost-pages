@@ -8,7 +8,7 @@ const watchErrors = (page) => {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => {
     // The document itself answers 404 on purpose; Chrome logs that as a failed resource.
-    if (m.type() === 'error' && !/status of (404|429)/.test(m.text())) errors.push(m.text());
+    if (['error', 'warning'].includes(m.type()) && !/status of (404|429)/.test(m.text())) errors.push(`${m.type()}: ${m.text()}`);
   });
   page.on('response', (r) => {
     // 429 is the API's own rate limit doing its job when the whole suite runs from one address.

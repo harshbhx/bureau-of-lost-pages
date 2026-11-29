@@ -43,5 +43,9 @@ SHELF_READONLY = "false"
 NOTES_MODE = "review"
 
 # Request logs are off on purpose: the address a visitor typed is nobody's business (README, Privacy).
+# Nightly tidy-up of the shared layer (src/api.js prune).
+[triggers]
+crons = ["17 0 * * *"]
+
 [observability]
 enabled = false
