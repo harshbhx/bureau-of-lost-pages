@@ -26,6 +26,14 @@ function shell({ title, description, body, current, scripts = '' }) {
   <title>${esc(title)} — Bureau of Lost Pages</title>
   <meta name="description" content="${esc(description)}">
   <meta name="theme-color" content="#fff3c4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bureau of Lost Pages">
+  <meta property="og:url" content="${esc(current)}">
+  <meta property="og:title" content="${esc(title)} — Bureau of Lost Pages">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:image" content="/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="/assets/img/og.png">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/site.css">
