@@ -8,6 +8,9 @@ import { createMothball } from './mothball.js';
 import { createTiles } from './letters.js';
 import { createJar } from './jar.js';
 import { createPostcards } from './postcards.js';
+import { memory } from './memory.js';
+import { sound, wireSounds } from './sound.js';
+import { voice } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,16 +42,26 @@ function el(tag, text, cls) {
   return n;
 }
 
+function decodeSafe(s) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 const title = (page) => page.title[lang()] || page.title.en;
 
 async function boot() {
-  setLang(detectLang());
+  setLang(detectLang(memory.pref('lang')));
   applyStatic();
+  sound.setMuted(memory.pref('muted', false));
+  wireSounds();
 
   const ledger = await readLedger();
   const g = guess(location.pathname + location.search, ledger);
-  const state = { g, ledger, step: 'idle', fixed: false };
-  window.__bolp = state; // handy for tests and curious people
+  const state = { g, step: 'idle', fixed: false, opened: false };
+  window.__bolp = state; // handy for tests and for curious people with the console open
 
   const scene = $('scene');
   const mothball = createMothball(scene);
@@ -61,42 +74,45 @@ async function boot() {
   const fixAll = $('fix-all');
   const readdress = $('readdress');
   const bell = $('bell');
+  const quick = $('quick');
 
-  const say = (text) => {
-    line.textContent = text;
+  let lastLine = [];
+  const say = (...parts) => {
+    lastLine = parts;
+    line.textContent = parts.map(([k, v]) => t(k, v)).join(' ');
+    voice.speak(line.textContent, lang());
   };
 
-  // Postmark date in the visitor's own calendar.
-  try {
-    $('postmark-date').textContent = new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short' }).format(new Date());
-  } catch {
-    /* keep the dash */
-  }
-
-  // The address as typed (normalised so tiles line up with it).
-  const shown = g.input && g.input !== '/' ? g.input : decodeURIComponentSafe(location.pathname);
+  const shown = g.input && g.input !== '/' ? g.input : decodeSafe(location.pathname);
   address.replaceChildren(el('span', shown, 'address__text'));
   address.setAttribute('aria-label', t('letter.addressLabel', { address: shown }));
 
-  // Quick path for people who skip everything.
-  const quick = $('quick');
-  if (g.status === 'found' && g.best) {
-    quick.replaceChildren(el('span', t('quick.found', { title: title(g.best) })), link(g.best.path, t('quick.go', { path: g.best.path })));
-    quick.hidden = false;
-  } else if (g.status === 'maybe' && g.candidates.length) {
-    quick.replaceChildren(el('span', t('quick.maybe')));
-    g.candidates.forEach((p) => quick.append(link(p.path, title(p))));
-    quick.hidden = false;
+  function renderPostmark() {
+    try {
+      $('postmark-date').textContent = new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short' }).format(new Date());
+    } catch {
+      /* keep the dash */
+    }
   }
 
-  // Back only makes sense when there is somewhere to go back to.
+  // Quick path for people who skip everything.
+  function renderQuick() {
+    if (g.status === 'found' && g.best) {
+      quick.replaceChildren(el('span', t('quick.found', { title: title(g.best) })), link(g.best.path, t('quick.go', { path: g.best.path })));
+      quick.hidden = false;
+    } else if (g.status === 'maybe' && g.candidates.length) {
+      quick.replaceChildren(el('span', t('quick.maybe')));
+      g.candidates.forEach((p) => quick.append(link(p.path, title(p))));
+      quick.hidden = false;
+    }
+  }
+
+  // Back only makes sense when there is somewhere to go back to (not in a fresh tab).
   const back = $('back-btn');
   if (history.length > 1) {
     back.hidden = false;
     back.addEventListener('click', () => history.back());
   }
-
-  say(g.status === 'bot' ? t('clerk.idleBot') : t('clerk.idle'));
 
   // Shared layer: loads in the background and never blocks the counter.
   const jar = createJar({ t, lang, reducedMotion });
@@ -143,7 +159,7 @@ async function boot() {
     await wait(150);
     landStamp('found');
     mothball.setMood('proud', 1600);
-    say(t('clerk.done'));
+    say(['clerk.done']);
     emit('fixed', { edits: g.edits, best: g.best });
     offerLift();
   }
@@ -151,18 +167,16 @@ async function boot() {
   function startTiles() {
     const segs = g.input.slice(1).split('/');
     const i = g.segIndex;
-    const prefix = '/' + segs.slice(0, i).map((s) => s + '/').join('');
-    const suffix = segs.slice(i + 1).map((s) => '/' + s).join('');
     const tiles = createTiles({
       el: address,
-      prefix,
+      prefix: '/' + segs.slice(0, i).map((s) => s + '/').join(''),
       typedSeg: g.typedSeg,
       targetSeg: g.targetSeg,
-      suffix,
+      suffix: segs.slice(i + 1).map((s) => '/' + s).join(''),
       t,
       onStep: (edit, left) => {
         emit('tile', { edit });
-        if (left) say(`${t('clerk.fixedOne')} ${t('tiles.left', { n: left })}`);
+        if (left) say(['clerk.fixedOne'], ['tiles.left', { n: left }]);
       },
       onDone: delivered,
     });
@@ -208,8 +222,7 @@ async function boot() {
       note.append(ul, el('p', '— Mothball', 'sig'));
       return;
     }
-    const lead = g.status === 'bot' ? t('note.botLead') : t('note.noneLead');
-    note.append(el('p', t('note.dear')), el('p', lead));
+    note.append(el('p', t('note.dear')), el('p', g.status === 'bot' ? t('note.botLead') : t('note.noneLead')));
     const ul = el('ul');
     for (const [href, key] of [['/', 'note.noneHome'], ['/sitemap', 'note.noneMap'], ['/search', 'note.noneSearch']]) {
       if (g.status === 'bot' && href !== '/') continue;
@@ -220,8 +233,9 @@ async function boot() {
     note.append(ul, el('p', '— Mothball', 'sig'));
   }
 
-  lift.addEventListener('click', async () => {
+  lift.addEventListener('click', () => {
     lift.hidden = true;
+    state.opened = true;
     buildNote();
     envelope.classList.add('is-open');
     note.hidden = false;
@@ -232,7 +246,7 @@ async function boot() {
     }
     note.focus({ preventScroll: true });
     note.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
-    say(g.status === 'found' ? t('clerk.opened') : g.status === 'maybe' ? t('clerk.openedMaybe') : t('clerk.openedNone'));
+    say([g.status === 'found' ? 'clerk.opened' : g.status === 'maybe' ? 'clerk.openedMaybe' : 'clerk.openedNone']);
     emit('opened', { status: g.status });
   });
 
@@ -242,13 +256,13 @@ async function boot() {
     const ex = g.explanation || {};
     const vars = { ...ex, title: ex.title ? title({ title: ex.title }) : '' };
     if (g.status === 'found') {
-      say(t(`clerk.${ex.kind}`, vars));
+      say([`clerk.${ex.kind}`, vars]);
       if (g.edits?.length) startTiles();
       else startReaddress();
       return;
     }
     const kind = g.status === 'bot' ? 'bot' : ex.kind === 'emoji' ? 'emoji' : ex.kind === 'prefix' ? 'prefix' : g.status;
-    say(t(`clerk.${kind}`, vars));
+    say([`clerk.${kind}`, vars]);
     mothball.setMood(g.status === 'maybe' ? 'reading' : 'nervous', 2400);
     await wait(500);
     landStamp(g.status === 'maybe' ? 'maybe' : g.status === 'bot' ? 'bot' : 'none');
@@ -259,23 +273,77 @@ async function boot() {
     bell.classList.remove('is-ringing');
     void bell.offsetWidth;
     bell.classList.add('is-ringing');
-    emit('ring', { step: state.step });
+    emit('ring', { step: state.step, at: performance.now() });
     if (state.step !== 'idle') return;
     state.step = 'ringing';
     bell.querySelector('.bell__label').textContent = t('bell.again');
     mothball.setMood('startled', 600);
-    say(t('clerk.ringing'));
+    say(['clerk.ringing']);
     await wait(750);
     read();
   });
-}
 
-function decodeURIComponentSafe(s) {
-  try {
-    return decodeURIComponent(s);
-  } catch {
-    return s;
+  // ---------- Top bar: language, sound, voice ----------
+  const soundBtn = $('sound-toggle');
+  const voiceBtn = $('voice-toggle');
+  function renderControls() {
+    for (const b of document.querySelectorAll('#langs [data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang()));
+    $('langs').setAttribute('aria-label', t('controls.lang'));
+    soundBtn.setAttribute('aria-pressed', String(!sound.isMuted()));
+    soundBtn.textContent = t(sound.isMuted() ? 'controls.soundOff' : 'controls.soundOn');
+    voiceBtn.setAttribute('aria-pressed', String(voice.isEnabled()));
+    voiceBtn.textContent = t(voice.isEnabled() ? 'controls.voiceOn' : 'controls.voiceOff');
   }
+  if (voice.available()) {
+    voiceBtn.hidden = false;
+    voice.setEnabled(memory.pref('voice', false));
+  }
+  soundBtn.addEventListener('click', () => {
+    const mute = !sound.isMuted();
+    sound.setMuted(mute);
+    memory.setPref('muted', mute);
+    if (mute) say(['clerk.quiet']);
+    else {
+      sound.unlock();
+      sound.play('tile');
+    }
+    renderControls();
+  });
+  voiceBtn.addEventListener('click', () => {
+    voice.setEnabled(!voice.isEnabled());
+    memory.setPref('voice', voice.isEnabled());
+    renderControls();
+    if (voice.isEnabled()) voice.speak(t('clerk.voiceHello'), lang());
+  });
+
+  function rerender() {
+    applyStatic();
+    renderControls();
+    renderPostmark();
+    renderQuick();
+    if (state.step !== 'idle') bell.querySelector('.bell__label').textContent = t('bell.again');
+    if (lastLine.length) line.textContent = lastLine.map(([k, v]) => t(k, v)).join(' ');
+    else line.textContent = t(g.status === 'bot' ? 'clerk.idleBot' : 'clerk.idle');
+    if (!stamp.hidden) stamp.textContent = t(`stamp.${stamp.dataset.kind}`);
+    if (state.opened) buildNote();
+    jar.render();
+    postcards.render();
+    if (state.step !== 'idle' && !$('pc-text').disabled) postcards.unlock();
+    emit('lang', { lang: lang() });
+  }
+  for (const b of document.querySelectorAll('#langs [data-lang]')) {
+    b.addEventListener('click', () => {
+      setLang(b.dataset.lang);
+      memory.setPref('lang', lang());
+      rerender();
+    });
+  }
+
+  renderControls();
+  renderPostmark();
+  renderQuick();
+  say([g.status === 'bot' ? 'clerk.idleBot' : 'clerk.idle']);
+  emit('ready', { g });
 }
 
 boot();
