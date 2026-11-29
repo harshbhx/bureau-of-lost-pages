@@ -151,6 +151,45 @@
       </section>
     </div>
 
+    <div class="extras">
+      <section class="card jar-card" aria-labelledby="jar-title">
+        <h2 id="jar-title" data-i18n="jar.title">The Dead Letter Jar</h2>
+        <button class="jar" id="jar" type="button" aria-expanded="false" aria-controls="jar-chart">
+          <svg viewBox="0 0 120 150" aria-hidden="true" focusable="false">
+            <defs><clipPath id="jar-inside"><path d="M24 40h72v86q0 14-14 14H38q-14 0-14-14z"/></clipPath></defs>
+            <rect x="34" y="14" width="52" height="16" rx="4" fill="#b5122e" stroke="#36323f" stroke-width="3"/>
+            <path d="M28 30h64l4 10H24z" fill="#fbd3d3" stroke="#36323f" stroke-width="3" stroke-linejoin="round"/>
+            <g clip-path="url(#jar-inside)">
+              <rect class="jar__fill" id="jar-fill" x="20" y="40" width="80" height="104" fill="#fbd3d3"/>
+              <g class="jar__letters" id="jar-letters" fill="#b5122e" font-family="Patrick Hand, cursive" font-size="18"></g>
+            </g>
+            <path d="M24 40h72v86q0 14-14 14H38q-14 0-14-14z" fill="none" stroke="#36323f" stroke-width="3"/>
+            <path d="M34 52v60" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+          </svg>
+          <span class="jar__count"><b id="jar-count">0</b> <span data-i18n="jar.unit">letters tonight</span></span>
+        </button>
+        <p id="jar-line" class="jar__line" data-i18n="jar.line">Every letter the internet dropped or added by mistake tonight ends up in here.</p>
+        <div id="jar-chart" class="jar__chart" hidden>
+          <p class="jar__chart-title" data-i18n="jar.chartTitle">Tonight's most-fumbled letters</p>
+          <ol id="jar-bars" class="bars"></ol>
+        </div>
+      </section>
+
+      <section class="card postcards" aria-labelledby="pc-title">
+        <h2 id="pc-title" data-i18n="pc.title">Postcards for the next lost visitor</h2>
+        <ul id="postcards" class="postcards__list" aria-live="off"></ul>
+        <form id="pc-form" class="postcards__form" novalidate>
+          <label for="pc-text" data-i18n="pc.label">Leave a note for whoever gets lost next</label>
+          <div class="postcards__row">
+            <input id="pc-text" name="text" type="text" maxlength="80" autocomplete="off" disabled aria-describedby="pc-hint pc-left">
+            <button class="btn" type="submit" id="pc-send" disabled data-i18n="pc.send">Post it</button>
+          </div>
+          <p class="postcards__hint"><span id="pc-hint" data-i18n="pc.locked">Ring the bell first, so Mothball knows you're a person.</span> <output id="pc-left" for="pc-text">80</output></p>
+          <p id="pc-status" class="postcards__status" role="status"></p>
+        </form>
+      </section>
+    </div>
+
     <noscript>
 <!-- LEDGER-LIST:START -->
     <h2>Every page we have</h2>
