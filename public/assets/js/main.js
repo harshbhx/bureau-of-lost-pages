@@ -118,9 +118,9 @@ async function boot() {
     }
   }
 
-  // Back only makes sense when there is somewhere to go back to (not in a fresh tab).
+  // Back only makes sense when the visitor came from somewhere (not a fresh tab or a typed address).
   const back = $('back-btn');
-  if (history.length > 1) {
+  if (history.length > 1 && document.referrer) {
     back.hidden = false;
     back.addEventListener('click', () => history.back());
   }
@@ -159,7 +159,7 @@ async function boot() {
 
   function offerLift() {
     lift.hidden = false;
-    lift.focus({ preventScroll: true });
+    lift.focus();
   }
 
   async function delivered() {
@@ -198,7 +198,7 @@ async function boot() {
 
   function startReaddress() {
     readdress.hidden = false;
-    readdress.focus({ preventScroll: true });
+    readdress.focus();
     readdress.onclick = () => {
       const old = el('span', address.textContent, 'address__old');
       address.replaceChildren(old, el('span', g.best.path, 'address__text ch is-new'));
