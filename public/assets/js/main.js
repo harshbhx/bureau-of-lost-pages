@@ -15,6 +15,7 @@ import { createAlbum } from './album.js';
 import { watchSecret } from './secret.js';
 import { seedFrom } from './seed.js';
 import { connectLive } from './live.js';
+import { createWall } from './wall.js';
 import { swUrl } from './sw-url.js';
 
 const $ = (id) => document.getElementById(id);
@@ -117,9 +118,12 @@ async function boot() {
     $('letter-no').textContent = t('letter.no', { no: `404-${letterNo}` });
     try {
       $('postmark-date').textContent = new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short' }).format(new Date());
+      // The big franking mark on the 404 keeps the post office's own (English, upper-case) lettering.
+      $('pm-date').textContent = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date()).toUpperCase();
     } catch {
-      /* keep the dash */
+      /* keep the edge's date */
     }
+    if (route.dataset.office || route.dataset.colo) $('pm-office').textContent = (route.dataset.office || route.dataset.colo).toUpperCase();
   }
 
   // Quick path for people who skip everything.
@@ -157,6 +161,8 @@ async function boot() {
     liveBox.hidden = others < 1;
     $('jar-live-text').textContent = others === 1 ? t('live.one') : t('live.many', { n: others });
   };
+  // The sorting wall: letters coming back to the post office from everywhere, as they arrive.
+  const wall = createWall({ group: $('arrivals'), box: $('wall'), text: $('wall-text'), t, lang, reducedMotion });
   connectLive({
     id: senderId,
     onPresence: (n) => {
@@ -164,8 +170,16 @@ async function boot() {
       renderLive();
     },
     onLetters: (letters) => jar.receive(letters),
+    onRecent: (items, n) => wall.recent(items, n),
+    onArrival: (item, n) => {
+      wall.arrive(item, n);
+      emit('arrival', { item });
+    },
   });
-  document.addEventListener('bolp:lang', renderLive);
+  document.addEventListener('bolp:lang', () => {
+    renderLive();
+    wall.render();
+  });
   document.addEventListener('bolp:fixed', () => {
     if (g.status !== 'found' || !g.edits?.length) return;
     const letters = g.edits
@@ -289,6 +303,11 @@ async function boot() {
       });
       go.append(deliver);
       note.append(go);
+      // P.S. from the museum: near misses hang in the Dead Letter Office (src/museum.js decides which).
+      const ps = el('p', null, 'note__ps');
+      ps.hidden = true;
+      note.append(ps);
+      showExhibit(ps);
       return;
     }
     if (g.status === 'maybe') {
@@ -311,6 +330,28 @@ async function boot() {
       ul.append(li);
     }
     note.append(ul, el('p', '— Mothball', 'sig'));
+  }
+
+  let exhibit = null;
+  async function showExhibit(ps) {
+    try {
+      if (!exhibit) {
+        const r = await fetch(`/api/exhibit?path=${encodeURIComponent(g.input)}`, { headers: { accept: 'application/json' } });
+        if (!r.ok) return;
+        const x = await r.json();
+        if (!Number.isInteger(x.id)) return;
+        exhibit = { id: x.id, seen: Number(x.seen) || 1 };
+      }
+      const no = String(exhibit.id).padStart(4, '0');
+      ps.replaceChildren(
+        el('span', t('note.ps', { no, n: exhibit.seen })),
+        ' ',
+        link(`/dead-letters#exhibit-${exhibit.id}`, t('note.psLink')),
+      );
+      ps.hidden = false;
+    } catch {
+      /* offline or no museum: the note is complete without a P.S. */
+    }
   }
 
   lift.addEventListener('click', () => {
@@ -369,13 +410,14 @@ async function boot() {
   const voiceBtn = $('voice-toggle');
   // A toggle keeps one name ("Sound") and reports its state with aria-pressed; the on/off text is visual only.
   function renderToggle(btn, key, on) {
-    const state = el('span', t(on ? 'controls.on' : 'controls.off'), 'chip__state');
-    state.setAttribute('aria-hidden', 'true');
-    btn.replaceChildren(t(key), state);
+    btn.querySelector('.switch__label').textContent = t(key);
+    btn.querySelector('.switch__state').textContent = t(on ? 'controls.on' : 'controls.off');
     btn.setAttribute('aria-pressed', String(on));
   }
   function renderControls() {
-    for (const b of document.querySelectorAll('#langs [data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang()));
+    const opts = [...document.querySelectorAll('#langs [data-lang]')];
+    opts.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang())));
+    $('langs').style.setProperty('--i', String(Math.max(0, opts.findIndex((b) => b.dataset.lang === lang()))));
     $('langs').setAttribute('aria-label', t('controls.lang'));
     renderToggle(soundBtn, 'controls.sound', !sound.isMuted());
     renderToggle(voiceBtn, 'controls.voice', voice.isEnabled());

@@ -179,11 +179,6 @@ const swap = (name, content) => {
   seen.delete('main.js');
   swap('MODULES', [...seen].sort().map((n) => `  <link rel="modulepreload" href="/assets/js/${n}">`).join('\n'));
 }
-swap('LEDGER-LIST', `    <h2>Every page we have</h2>\n    ${list(ledger.pages)}`);
-swap('LEDGER-JSON', `  <script type="application/json" id="ledger-data">${JSON.stringify(ledger).replace(/</g, '\\u003c')}</script>`);
-await writeFile(f404, html);
-
-console.log(`built ${count} pages + sitemap + search + counter.svg; 404.html blocks updated`);
 // Inline the counter's CSS (comments and indentation stripped; nothing else is changed).
 {
   const css = (await Promise.all(['base.css', 'office.css'].map((n) => readFile(join(pub, 'assets/css', n), 'utf8'))))
@@ -195,3 +190,8 @@ console.log(`built ${count} pages + sitemap + search + counter.svg; 404.html blo
     .trim();
   swap('CSS', `  <style>\n${css}\n  </style>`);
 }
+swap('LEDGER-LIST', `    <h2>Every page we have</h2>\n    ${list(ledger.pages)}`);
+swap('LEDGER-JSON', `  <script type="application/json" id="ledger-data">${JSON.stringify(ledger).replace(/</g, '\\u003c')}</script>`);
+await writeFile(f404, html);
+
+console.log(`built ${count} pages + sitemap + search + counter.svg; 404.html blocks updated`);

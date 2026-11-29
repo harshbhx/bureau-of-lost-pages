@@ -273,6 +273,48 @@ test('live counter: two visitors see each other, and a fixed letter drops into t
   await a.context().close();
 });
 
+test('sorting wall: a letter that comes back anywhere drops onto everyone else\'s wall', async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const errors = watchErrors(a);
+  await a.goto('/qwzx-plok');
+  await expect(a.locator('#jar-line')).toBeVisible();
+  await a.waitForTimeout(800); // the socket opens after the page settles
+  const b = await (await browser.newContext()).newPage();
+  await b.goto('/contactt');
+  await expect(a.locator('#wall')).toBeVisible({ timeout: 8000 });
+  await expect(a.locator('#wall-text')).toContainText('Just in');
+  await expect(a.locator('#arrivals .arrival.is-new').first()).toBeAttached({ timeout: 8000 }); // a fresh envelope dropped in
+  // Never the address: the other visitor's typo is nowhere on this page.
+  expect(await a.locator('#wall').innerText()).not.toContain('contactt');
+  expect(errors).toEqual([]);
+  await a.context().close();
+  await b.context().close();
+});
+
+test('museum: a near miss hangs in the Dead Letter Office, and the note says which exhibit', async ({ page, request }) => {
+  await page.goto('/blog/moth-cair');
+  await page.click('#bell');
+  await expect(page.locator('#fix-all, .tile').first()).toBeVisible({ timeout: 3000 });
+  if (await page.locator('#fix-all').isVisible()) await page.click('#fix-all');
+  else await page.locator('.tile').first().click({ force: true });
+  await page.click('#lift');
+  await expect(page.locator('.note__ps')).toContainText('Exhibit No.', { timeout: 8000 });
+  const res = await request.get('/dead-letters');
+  expect(res.status()).toBe(200);
+  const html = await res.text();
+  expect(html).toContain('<s>/blog/moth-cair</s>');
+  expect(html).toContain('Forwarded to <a href="/blog/moth-care">');
+  // Curl and other non-browsers never add exhibits.
+  await request.get('/curl-only-typo-pricng', { headers: { accept: 'text/html' } });
+  expect(await (await request.get('/dead-letters')).text()).not.toContain('pricng');
+});
+
+test('engine room is filled on the edge', async ({ request }) => {
+  const html = await (await request.get('/engine-room')).text();
+  expect(html).toMatch(/data-engine="lettersTonight">\d+</);
+  expect(html).toMatch(/data-engine="here" id="engine-here">\d+</);
+});
+
 test('security headers: no framing, HSTS, Trusted Types, isolated opener', async ({ request }) => {
   for (const p of ['/', '/prcing']) {
     const h = (await request.get(p)).headers();
@@ -282,10 +324,4 @@ test('security headers: no framing, HSTS, Trusted Types, isolated opener', async
     expect(h['content-security-policy'], p).toContain("frame-ancestors 'none'");
     expect(h['content-security-policy'], p).toContain("require-trusted-types-for 'script'");
   }
-});
-
-test('engine room is filled on the edge', async ({ request }) => {
-  const html = await (await request.get('/engine-room')).text();
-  expect(html).toMatch(/data-engine="lettersTonight">\d+</);
-  expect(html).toMatch(/data-engine="here" id="engine-here">\d+</);
 });
