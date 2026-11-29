@@ -3,6 +3,7 @@
 
 import { t, setLang, detectLang } from './i18n.js';
 import { memory } from './memory.js';
+import { swUrl } from './sw-url.js';
 
 function delivered() {
   let d = null;
@@ -38,5 +39,5 @@ if (document.prerendering) document.addEventListener('prerenderingchange', deliv
 else delivered();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  addEventListener('load', () => navigator.serviceWorker.register(swUrl()).catch(() => {}));
 }

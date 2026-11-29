@@ -272,3 +272,14 @@ test('live counter: two visitors see each other, and a fixed letter drops into t
   await expect(a.locator('#jar-live')).toBeHidden({ timeout: 8000 });
   await a.context().close();
 });
+
+test('security headers: no framing, HSTS, Trusted Types, isolated opener', async ({ request }) => {
+  for (const p of ['/', '/prcing']) {
+    const h = (await request.get(p)).headers();
+    expect(h['x-frame-options'], p).toBe('DENY');
+    expect(h['cross-origin-opener-policy'], p).toBe('same-origin');
+    expect(h['strict-transport-security'], p).toContain('max-age=');
+    expect(h['content-security-policy'], p).toContain("frame-ancestors 'none'");
+    expect(h['content-security-policy'], p).toContain("require-trusted-types-for 'script'");
+  }
+});

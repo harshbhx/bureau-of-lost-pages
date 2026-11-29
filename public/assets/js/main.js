@@ -15,6 +15,7 @@ import { createAlbum } from './album.js';
 import { watchSecret } from './secret.js';
 import { seedFrom } from './seed.js';
 import { connectLive } from './live.js';
+import { swUrl } from './sw-url.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -379,10 +380,8 @@ async function boot() {
     renderToggle(soundBtn, 'controls.sound', !sound.isMuted());
     renderToggle(voiceBtn, 'controls.voice', voice.isEnabled());
   }
-  if (voice.available()) {
-    voiceBtn.hidden = false;
-    voice.setEnabled(memory.pref('voice', false));
-  }
+  if (voice.available()) voice.setEnabled(memory.pref('voice', false));
+  else voiceBtn.hidden = true;
   soundBtn.addEventListener('click', () => {
     const mute = !sound.isMuted();
     sound.setMuted(mute);
@@ -463,7 +462,7 @@ async function boot() {
   net();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register(swUrl()).catch(() => {}));
   }
   emit('ready', { g });
 }

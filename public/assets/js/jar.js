@@ -27,7 +27,8 @@ export function createJar({ t, lang, reducedMotion, senderId }) {
   function render() {
     count.textContent = fmt(data.total);
     const level = Math.min(1, Math.log10(data.total + 1) / 3.2);
-    fill.setAttribute('y', String(140 - 100 * level));
+    // Moved with transform (composited) rather than the y attribute; the rect starts at y=40.
+    fill.style.transform = `translateY(${100 - 100 * level}px)`;
     lettersG.replaceChildren();
     const pool = data.top.flatMap((r) => Array(Math.min(4, r.dropped + r.extra)).fill(r.ch)).slice(0, 18);
     pool.forEach((ch, i) => {
