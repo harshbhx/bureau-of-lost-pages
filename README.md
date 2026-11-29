@@ -1,13 +1,85 @@
 # Bureau of Lost Pages
 
-An entry for the [haX.baby 404 Hackathon](https://hax.baby/hack404) (29–30 Nov 2026).
+**A pocket post office for links that went astray.** Our entry for the [haX.baby 404 Hackathon](https://hax.baby/hack404), in the **Cute** world: *The Pocket Post Office*.
 
-**Status: not built yet.** The 24-hour build starts at kickoff, Sun 29 Nov 2026, 17:17 IST.
+When you type an address that doesn't exist, your letter comes back to the counter. Mothball, a very small postal moth, reads the pencilled address with you, finds the letter that fell out, and lets you put it back. He stamps it **FORWARDED**, you lift the flap, and the page that moved has left you a note.
 
-What's in this repo before kickoff, as the rules allow ("You can plan, sketch and set up your tools"):
-- `docs/`: planning documents (product plan, design spec, architecture plan, tasks, tests)
-- `AGENTS.md`: rules for the coding agents we use
-- `tools/`: setup and checking scripts (preflight, issue creation, status-code checker)
-- Repo configuration (`package.json` scripts, `wrangler.toml`, editor and git settings) and empty folders
+- **Live:** _added after the first deploy_
+- **A broken link to try:** `/prcing` (also `/abuot`, `/contactt`, `/blog/moth-cair`, `/pr`, `/this-does-not-exist`)
+- Every unknown path returns **HTTP 404** with the post office, including `/404`, `/404.html` and deep paths.
 
-All code, design and copy for the entry itself are made during the hackathon window, after the problem statement is released. This README is rewritten for judges at the end of the build (see `docs/09-SUBMISSION.md`).
+---
+
+## The story
+
+The brief asked for "a tiny postal worker with a letter addressed to a page that moved". Most broken links aren't mysteries: a letter fell out (`/prcing`), two swapped (`/abuot`), one key was pressed twice (`/contactt`). So in our post office, **the URL is the address on an envelope**, and fixing it is the game.
+
+1. **You arrive.** The sign says, in plain words, what happened. If the guesser is confident, a line under it already says *Looking for Postage rates? Go to /pricing*. Home, Back, every page and search are visible before you touch anything. Someone who skips all of it still knows where to go.
+2. **You ring for Mothball.** He reads your address out loud (in the bubble, and with his voice if you turn it on).
+3. **Letter tiles.** The missing letter waits in a dashed slot; the extra one wiggles; swapped letters glow. Tap them, or **Fix it all**.
+4. **The stamp lands.** FORWARDED, TRY THESE, or RETURN TO SENDER, on a scalloped stamp in strawberry ink.
+5. **Lift the flap.** Inside is a forwarding note written by the page itself, with **Deliver me there →**.
+
+Around the counter:
+
+- **The Dead Letter Jar.** Every letter the internet dropped or added by mistake tonight, worldwide. Your fixed letter flies in. Only single letters are ever stored, so nothing in it can be rude or private.
+- **Postcards for the next lost visitor:** a filtered, rate-limited guestbook.
+- **Your stamp album:** stamps for your first letter, each kind of delivery, becoming a regular on your third visit, and one rare stamp.
+- **A secret for the curious:** the night staff's knock (the footer gives it away).
+- **Three languages:** English, हिन्दी, Español, switched in place.
+- **Sound with a mute** (synthesised, no files) and an **optional voice** for Mothball.
+- **Works offline:** the 404 still shows up, with status 404.
+
+## How it's built
+
+| Part | What it does |
+|---|---|
+| `src/worker.js` | Cloudflare Worker. Every non-API path goes to `env.ASSETS.fetch(request)`, so `not_found_handling = "404-page"` answers unknown paths with `404.html` and **status 404**, for browsers and curl alike. `/404` and `/404.html` are rerouted so they're 404s too. |
+| `src/api.js` | `GET/POST /api/jar` and `/api/notes` on **D1**. Same-origin, rate-limited, validated by the same rules the browser uses (`public/assets/js/sanitize.js`). |
+| `public/404.html` | The post office. Semantic HTML first: the sign, the ways out and a full list of pages work with JavaScript off. The scene and Mothball are inline SVG drawn for this entry. |
+| `public/assets/js/guesser.js` | Pure function: normalises the address, scores every real page (OSA Damerau–Levenshtein, aliases in three languages, token overlap) and returns *found / maybe / none / bot*, an explanation and the **edit script** that becomes the letter tiles. It can only ever suggest pages from the ledger. |
+| `public/data/ledger.json` | The 28 real pages. `scripts/build-pages.mjs` turns it into the pages, the sitemap, the search page and the no-JS list inside the 404. |
+| `public/sw.js` | Network first (a 404 stays a 404 online); offline, unknown addresses get the cached 404 with status 404. |
+
+No framework and no build step for the site. Vanilla HTML, CSS and ES modules.
+
+## Run it
+
+```bash
+npm install
+npm run build-pages                      # pages + sitemap + search from the ledger
+npx wrangler d1 migrations apply bolp-shelf --local
+npm run dev                              # http://localhost:8787/prcing
+npm test                                 # 62 unit tests (guesser, sanitising, ledger, languages)
+npx playwright install chromium && npx playwright test   # judge-style checks + screenshots + axe
+```
+
+Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml` deploys and then runs `tools/check-404.sh` against the live URL). Check any deployment with `bash tools/check-404.sh https://<host>`.
+
+## Accessibility and performance
+
+- Every interaction is a real button with a spoken label. The whole flow (bell → tiles → lift → deliver) works by keyboard; focus moves to the next step.
+- Mothball's lines go to one polite live region; nothing is only spoken.
+- Reduced motion: no flying, wiggling or slamming. Every step still works.
+- axe: zero violations in 15 states at 360, 768 and 1440 px (`test/shots.spec.mjs`).
+- Lighthouse mobile on the 404 page: Performance 97, Accessibility 100, Best practices 96, SEO 100 (local, uncompressed).
+
+## Privacy
+
+No analytics, trackers or cookies. The address you typed never leaves your browser. The jar only receives single letters, and only after you fix your address. Postcards are short, filtered and shown as plain text. Your stamps, visits and settings stay in your own browser.
+
+## Credits
+
+- Fonts: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) by Patrick Wagesreiter and [Courier Prime](https://quoteunquoteapps.com/courierprime/) by Alan Dague-Greene, both SIL Open Font License (licences in `public/assets/fonts/`), via Fontsource.
+- Testing: Playwright (Apache-2.0), axe-core (MPL-2.0). Hosting: Cloudflare Workers + D1.
+- Everything else (the Bureau, Mothball, the art, the copy, the sounds, the code) was made during the hackathon window.
+
+## AI disclosure
+
+We used **Claude (Anthropic)** throughout, and we want to be precise about it:
+
+- **Before kickoff (planning only):** helped research the event, the rules and the 404 pitfalls on Cloudflare, and wrote the planning docs in `docs/` (design thinking, architecture, tests, checklists). No entry code, art or copy was made before 17:17 IST on 29 Nov.
+- **During the event:** Claude, directed by Harsh, wrote the code (Worker, API, guesser, front end, tests), drew the SVG scene and Mothball, wrote the copy and the Hindi and Spanish translations, and opened the issues and pull requests. Harsh chose the idea and the world, made the calls, and deployed.
+- Mothball does **not** use AI at runtime: the guesser is plain deterministic code, and his voice is the browser's built-in speech.
+
+Made by Harsh Bhanushali.
