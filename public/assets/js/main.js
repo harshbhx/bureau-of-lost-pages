@@ -3,7 +3,7 @@
 // The sign, the ways out and the quick "Looking for X?" link work before any interaction.
 
 import { guess } from './guesser.js';
-import { t, applyStatic, setLang, detectLang, lang } from './i18n.js';
+import { t, has, applyStatic, setLang, detectLang, lang } from './i18n.js';
 import { createMothball } from './mothball.js';
 import { createTiles } from './letters.js';
 import { createJar } from './jar.js';
@@ -272,7 +272,8 @@ async function boot() {
       else startReaddress();
       return;
     }
-    const kind = g.status === 'bot' ? 'bot' : ex.kind === 'emoji' ? 'emoji' : ex.kind === 'prefix' ? 'prefix' : g.status;
+    // Special answers (emoji, prefix, meta, bot) have their own line; otherwise speak for the status.
+    const kind = has(`clerk.${ex.kind}`) ? ex.kind : g.status;
     say([`clerk.${kind}`, vars]);
     mothball.setMood(g.status === 'maybe' ? 'reading' : 'nervous', 2400);
     await wait(500);
