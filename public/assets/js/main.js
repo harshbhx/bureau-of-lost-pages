@@ -395,6 +395,7 @@ async function boot() {
     bell.classList.remove('is-ringing');
     void bell.offsetWidth;
     bell.classList.add('is-ringing');
+    bell.classList.add('is-rung'); // the bell stops calling once it has been rung
     emit('ring', { step: state.step, at: performance.now() });
     if (state.step !== 'idle') return;
     state.step = 'ringing';

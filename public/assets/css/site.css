@@ -32,6 +32,20 @@
   transition: transform 0.15s var(--ease-out);
 }
 .mini-letter:hover { transform: translateY(-3px) rotate(-1deg); color: var(--pencil); }
+/* The envelope's flap: it lifts when you point at the letter, as if you could peek inside. */
+.mini-letter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1.15rem;
+  background: linear-gradient(#fff6d6, #f5dc95);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  transition: transform 0.4s var(--ease-spring);
+}
+.mini-letter:hover::before, .mini-letter:focus-visible::before { transform: scaleY(-1) translateY(0.1rem); }
 .mini-letter:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
 .mini-letter__to { font: 1.6rem/1.1 var(--font-hand); overflow-wrap: anywhere; }
 .mini-letter__why { font-size: 0.9rem; color: var(--pencil-soft); }
@@ -127,6 +141,17 @@
 .exhibit__to { margin-top: 0.35rem !important; font-weight: 700; }
 .exhibit__meta { margin-top: 0.45rem !important; padding-top: 0.4rem; border-top: 1px dashed var(--line); font-size: 0.82rem; color: var(--pencil-soft); }
 .exhibit--empty { grid-column: 1 / -1; max-width: 32rem; }
+/* Point at a frame and it swings on its nail, then settles. */
+.exhibit { transform-origin: 50% -1.7rem; }
+.exhibit:hover { animation: swing 1.4s var(--ease-out); }
+@keyframes swing {
+  0% { transform: rotate(var(--tilt, -0.8deg)); }
+  18% { transform: rotate(4.5deg); }
+  40% { transform: rotate(-3.2deg); }
+  62% { transform: rotate(1.8deg); }
+  82% { transform: rotate(-0.6deg); }
+  100% { transform: rotate(var(--tilt, -0.8deg)); }
+}
 .exhibit:target { box-shadow: inset 0 0 0 2px #e2a33c, 0 0 0 5px var(--sky), 0 14px 22px rgb(120 80 0 / 0.18); }
 .room__try { margin: 1.5rem 0 0.5rem; }
 
@@ -171,8 +196,24 @@
 }
 .page .machine h2 { margin: 0 0 0.35rem; font-size: 1.15rem; color: var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
 .machine__part { font: 700 0.75rem/1.3 var(--font-mono); letter-spacing: 0.04em; color: var(--sky); text-transform: uppercase; }
+/* Each machine has a little cog turning in its corner, as long as the page is open. */
+.machine::after {
+  content: '';
+  position: absolute;
+  top: 0.7rem;
+  right: 0.8rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: #c8962f;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.3 1h3.4l.5 3a8 8 0 0 1 2.2.9l2.5-1.8 2.4 2.4-1.8 2.5a8 8 0 0 1 .9 2.2l3 .5v3.4l-3 .5a8 8 0 0 1-.9 2.2l1.8 2.5-2.4 2.4-2.5-1.8a8 8 0 0 1-2.2.9l-.5 3h-3.4l-.5-3a8 8 0 0 1-2.2-.9l-2.5 1.8-2.4-2.4 1.8-2.5a8 8 0 0 1-.9-2.2l-3-.5v-3.4l3-.5a8 8 0 0 1 .9-2.2L3.1 5.5l2.4-2.4L8 4.9a8 8 0 0 1 2.2-.9zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.3 1h3.4l.5 3a8 8 0 0 1 2.2.9l2.5-1.8 2.4 2.4-1.8 2.5a8 8 0 0 1 .9 2.2l3 .5v3.4l-3 .5a8 8 0 0 1-.9 2.2l1.8 2.5-2.4 2.4-2.5-1.8a8 8 0 0 1-2.2.9l-.5 3h-3.4l-.5-3a8 8 0 0 1-2.2-.9l-2.5 1.8-2.4-2.4 1.8-2.5a8 8 0 0 1-.9-2.2l-3-.5v-3.4l3-.5a8 8 0 0 1 .9-2.2L3.1 5.5l2.4-2.4L8 4.9a8 8 0 0 1 2.2-.9zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: cog 6s linear infinite;
+}
+.machine:nth-child(even)::after { animation-direction: reverse; animation-duration: 4.5s; }
+.page .machine h2 { padding-right: 2rem; }
+@keyframes cog { to { transform: rotate(360deg); } }
 .machine p { margin: 0; }
 .machine b { color: var(--pencil); font-family: var(--font-mono); }
 .machine .is-tick { animation: tick 0.6s var(--ease-out); display: inline-block; }
 @keyframes tick { 0% { transform: scale(1.35); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .machine .is-tick, .delivered { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .machine .is-tick, .delivered, .machine::after, .exhibit:hover, .mini-letter::before { animation: none; transition: none; } }

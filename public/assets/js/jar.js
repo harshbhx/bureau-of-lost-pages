@@ -24,8 +24,27 @@ export function createJar({ t, lang, reducedMotion, senderId }) {
     }
   };
 
+  // The count rolls up to its new number, like a counter on a franking machine.
+  let shown = null;
+  function rollTo(n) {
+    const from = shown;
+    shown = n;
+    if (from === null || from === n || reducedMotion() || typeof requestAnimationFrame !== 'function') {
+      count.textContent = fmt(n);
+      return;
+    }
+    const start = performance.now();
+    const step = (now) => {
+      if (shown !== n) return; // a newer number took over
+      const k = Math.min(1, (now - start) / 650);
+      count.textContent = fmt(Math.round(from + (n - from) * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function render() {
-    count.textContent = fmt(data.total);
+    rollTo(data.total);
     const level = Math.min(1, Math.log10(data.total + 1) / 3.2);
     // Moved with transform (composited) rather than the y attribute; the rect starts at y=40.
     fill.style.transform = `translateY(${100 - 100 * level}px)`;
@@ -111,7 +130,7 @@ export function createJar({ t, lang, reducedMotion, senderId }) {
     const res = await api('/api/jar', { edits: letters, from: senderId });
     if (res.ok && res.data && typeof res.data.total === 'number') {
       data.total = Math.max(data.total, count0(res.data.total));
-      count.textContent = fmt(data.total);
+      rollTo(data.total);
     }
   }
 
