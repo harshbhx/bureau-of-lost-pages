@@ -27,7 +27,7 @@ When you type an address that doesn't exist, your letter comes back to the count
 
 ![An airmail envelope addressed to /prcing with a dashed slot for the missing i, stamped FORWARDED, next to Mothball the postal moth at the counter](public/assets/img/og.png)
 
-- **Live:** https://bureau-of-lost-pages.creharsh.workers.dev
+- **Live:** https://bureau-of-lost-pages.creharsh.workers.dev · try [/prcing](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
 - **A broken link to try:** `/prcing` (also `/abuot`, `/contactt`, `/blog/moth-cair`, `/pr`, `/this-does-not-exist`)
 - Every unknown path returns **HTTP 404** with the post office, including `/404`, `/404.html` and deep paths.
 
@@ -43,6 +43,14 @@ The brief asked for "a tiny postal worker with a letter addressed to a page that
 4. **The stamp lands.** FORWARDED, TRY THESE, or RETURN TO SENDER, on a scalloped stamp in strawberry ink.
 5. **Lift the flap.** Inside is a forwarding note written by the page itself, with **Deliver me there →**.
 6. **Arrive.** The page you land on says *Delivered by Mothball*.
+
+**A post office for the whole world.** The counter isn't one visitor's page; it's a real place everyone is standing in at once:
+
+- **The sorting wall.** Whenever someone, anywhere, lands on a missing page here, a small envelope drops into a pigeonhole behind Mothball for everyone at the counter to see: *Just in: a letter from Germany, sorted in Frankfurt. 37 letters came back today.* (Country and Cloudflare office only, never the address.)
+- **The Dead Letter Office, a 404 museum.** Near misses hang in [a museum](https://bureau-of-lost-pages.creharsh.workers.dev/dead-letters), framed, numbered and labelled by the curator: *Exhibit No. 0012, /abuot: the "u" and "o" swapped places. Forwarded to /about. Seen 7 times, first sorted in Mumbai.* When Mothball forwards your letter, the note adds a P.S.: *your letter now hangs in the Dead Letter Office as Exhibit No. 0012.*
+- **A real letterbox.** Email the Bureau with a lost address as the subject and Mothball writes back by email with a returned letter, a forwarding link and a letter number (Cloudflare Email Routing → the same Worker, the same guesser). See `docs/MAIL.md`.
+- **The engine room.** [Every machine behind the counter](https://bureau-of-lost-pages.creharsh.workers.dev/engine-room), each one showing what it is doing for you right now: which data centre sorted your request, how many people are at the counter, what is in the filing cabinets, when the night cleaner last came.
+- **The 404 itself is franked.** A giant 404 with a postal cancellation mark postmarked by the Cloudflare office that served you, a rubber RETURN TO SENDER stamp, and your envelope dropping out of the mail slot.
 
 Around the counter:
 
@@ -68,7 +76,11 @@ flowchart LR
   B -->|single letters| J[/POST /api/jar/]
   J --> D[(D1: jar + postcards)]
   J --> L[[Durable Object: live counter]]
-  L -->|WebSocket| B2([Everyone else at the counter])
+  E -->|real visit: country + office| L
+  E -->|near miss| M[(D1: museum exhibits)]
+  L -->|WebSocket: letters, arrivals| B2([Everyone else at the counter])
+  X([Email to the Bureau]) -->|Email Routing| W
+  W -->|returned letter by email| X
   B -->|Deliver me there| P
 ```
 
@@ -79,9 +91,11 @@ flowchart LR
 | `src/edge.js` | **Fills the counter on the edge.** `HTMLRewriter` runs the same guesser as the browser and streams the answer into the 404 page: the *Looking for X?* link, the address and the title arrive in the first byte, even with JavaScript off. `request.cf` postmarks the envelope with your city and the Cloudflare data centre that sorted it (*Postmarked Vadodara · sorted at the Mumbai office (BOM)*). |
 | `src/api.js` | `GET/POST /api/jar` and `/api/notes` on **D1**. Same-origin only, rate-limited, size-capped, validated by the same rules the browser uses (`public/assets/js/sanitize.js`). Postcards are public only after review. |
 | `public/404.html` | The post office. Semantic HTML first: the sign, the ways out and a full list of pages work with JavaScript off. The scene and Mothball are inline SVG drawn for this entry. |
-| `src/live.js` | **The live counter**: one Durable Object holding every open WebSocket (hibernation API, so an idle counter costs nothing). It broadcasts how many visitors are here and the single letters that pass validation in `POST /api/jar`. Visitors only listen. |
+| `src/live.js` | **The live counter**: one Durable Object holding every open WebSocket (hibernation API, so an idle counter costs nothing). It broadcasts how many visitors are here, the single letters that pass validation in `POST /api/jar`, and every returned letter for the sorting wall; it keeps the last 16 arrivals in its own storage so a newcomer sees a full wall. Visitors only listen. |
+| `src/museum.js` | **The Dead Letter Office.** Decides what may hang (only paths within three letters of a real page, or our own alias words; filtered; ≤ 40 characters) and reads/writes the `exhibits` table. The edge records an exhibit only for real browser navigations (`src/wall.js`), never for curl, prefetch or prerender. |
+| `src/mail.js` | **Letters by email.** The Worker's `email()` handler reads the lost address from the subject, runs the guesser and replies with `message.reply()`. It never answers auto-replies or mailing lists, is rate-limited per sender, and keeps no addresses. |
 | `public/assets/js/guesser.js` | Pure function: normalises the address, scores every real page (OSA Damerau–Levenshtein, aliases in three languages, token overlap) and returns *found / maybe / none / bot*, an explanation and the **edit script** that becomes the letter tiles. It can only ever suggest pages from the ledger. |
-| `public/data/ledger.json` | The 28 real pages. `scripts/build-pages.mjs` turns it into the pages, the sitemap, the search page and the no-JS list inside the 404. |
+| `public/data/ledger.json` | The 29 real pages. `scripts/build-pages.mjs` turns it into the pages, the sitemap, the search page and the no-JS list inside the 404. |
 | `public/sw.js` | Network first (a 404 stays a 404 online); offline, unknown addresses get the cached 404 with status 404. |
 
 No framework and no build step for the site. Vanilla HTML, CSS and ES modules.
@@ -95,8 +109,8 @@ npm install
 npm run build-pages                      # pages + sitemap + search from the ledger
 npx wrangler d1 migrations apply bolp-shelf --local
 npm run dev                              # http://localhost:8787/prcing
-npm test                                 # 94 unit tests (guesser, filter, ledger, languages, memory)
-npx playwright install chromium && npx playwright test   # 43 browser checks: judge-style, red-team, screenshots, axe
+npm test                                 # 103 unit tests (guesser, filter, ledger, languages, memory, museum, wall, mail)
+npx playwright install chromium && npx playwright test   # browser checks: judge-style, red-team, live wall, museum, screenshots, axe
 ```
 
 Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml` deploys and then runs `tools/check-404.sh` against the live URL). Check any deployment with `bash tools/check-404.sh https://<host>`.
@@ -109,14 +123,19 @@ Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml`
 - axe: zero violations in 15 states at 360, 768 and 1440 px (`test/shots.spec.mjs`), and on the home page and real pages.
 - No sideways scroll at 320 px in any language, with text at 200%, or with a 100-character address.
 - With JavaScript off there are no dead controls: you get the sign, the ways out and every page.
-- Lighthouse mobile on the 404 page: Performance 97, Accessibility 100, Best practices 96, SEO 100 (local, uncompressed).
+- PageSpeed Insights (mobile) on the live 404: Performance 100, Accessibility 100. The counter's CSS is inlined at build time (no render-blocking request), fonts are cached for a year, the live dot pulses with transform only, and nothing shifts after the first paint.
+- The only two PageSpeed remarks left are the point of the page: *"Page has unsuccessful HTTP status code 404"* and the browser's console line *"Failed to load resource: 404"*. A real 404 page must answer 404, and the judges check exactly that.
+- Security headers on every response: a CSP with `frame-ancestors 'none'` and **Trusted Types** (the only policy lets `/sw.js` through), HSTS, `Cross-Origin-Opener-Policy: same-origin`, `X-Frame-Options: DENY`.
 
 ## Privacy and safety
 
 - No analytics, trackers, cookies or request logs (Worker observability is switched off in `wrangler.toml`).
-- Like any web page, the address you typed is part of the request your browser makes. Our Worker reads it once to fill in the suggestion and the browser works it out again; it is never sent to our API, never logged and never stored.
+- Like any web page, the address you typed is part of the request your browser makes. Our Worker reads it once to fill in the suggestion and the browser works it out again; it is never logged, and the only time any of it is stored is the museum rule below.
 - The postmark (your city and the Cloudflare data centre) comes from Cloudflare's `request.cf` for that one response, is shown only to you, and is never stored.
 - The jar receives single letters only, and only after you fix your address.
+- **The museum keeps near misses only:** an address is hung only if it is within three letters of one of our own pages (or is one of our own names for a page), passes the word filter and is at most 40 characters, so it can never hold a token, a name or anything rude. Anything else you type is never stored.
+- **The sorting wall shares country and Cloudflare office only** (*a letter from India, sorted in Mumbai*), never your address, city or time.
+- **Email replies:** the sender's address is used once to reply and is never stored or logged.
 - Your stamps, visits, settings and your own postcards stay in your browser.
 - **Postcards are reviewed before everyone sees them.** A new postcard shows on your own board straight away; it becomes public only when approved. Links, markup and unkind words are refused before they are even sent (`public/assets/js/sanitize.js`, the same rules run again on the server). Until there are approved postcards, the board shows a few notes signed by Mothball.
 

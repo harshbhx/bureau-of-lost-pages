@@ -163,25 +163,125 @@ scroll-behavior: auto !important;
 @media (forced-colors: active) {
 .btn { border: 2px solid ButtonText; }
 }
-.controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-.langs { display: inline-flex; gap: 0.25rem; }
-.chip {
-min-height: 36px;
-min-width: 44px;
-padding: 0.25rem 0.7rem;
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.langs {
+position: relative;
+display: grid;
+grid-template-columns: repeat(3, minmax(2.9rem, 1fr));
+padding: 3px;
+border: 2px solid var(--pencil);
+border-radius: 999px;
+background: var(--card);
+box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08), 0 2px 0 var(--pencil);
+isolation: isolate;
+}
+.langs::before {
+content: '';
+position: absolute;
+z-index: -1;
+top: 3px;
+bottom: 3px;
+left: 3px;
+width: calc((100% - 6px) / 3);
+border-radius: 999px;
+background: var(--ink);
+box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3.5px rgb(255 255 255 / 0.55);
+transform: translateX(calc(var(--i, 0) * 100%));
+transition: transform 0.45s var(--ease-spring);
+}
+.langs__opt {
+min-height: 34px;
+padding: 0.2rem 0.55rem;
+border: 0;
+border-radius: 999px;
+background: transparent;
+color: var(--pencil);
+font: inherit;
+font-size: 0.88rem;
+font-weight: 800;
+cursor: pointer;
+transition: color 0.25s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.langs__opt[aria-pressed='true'] { color: #fff; }
+.langs__opt:hover:not([aria-pressed='true']) { color: var(--ink); }
+.langs__opt:active { transform: scale(0.94); }
+.switch {
+display: inline-flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0.5rem;
+min-height: 40px;
+padding: 0.25rem 0.35rem 0.25rem 0.8rem;
 border: 2px solid var(--pencil);
 border-radius: 999px;
 background: var(--card);
 color: var(--pencil);
 font: inherit;
 font-size: 0.88rem;
-font-weight: 700;
+font-weight: 800;
 cursor: pointer;
+box-shadow: 0 2px 0 var(--pencil);
+transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out);
 }
-.chip[aria-pressed='true'] { background: var(--pencil); color: var(--card); }
-.chip__state { margin-left: 0.35em; font-weight: 400; opacity: 0.9; }
-.btn, .chip { max-width: 100%; }
-.chip:hover { border-color: var(--ink); }
+.switch:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--pencil); }
+.switch:active { transform: translateY(2px); box-shadow: 0 0 0 var(--pencil); }
+.switch__track {
+position: relative;
+display: inline-flex;
+align-items: center;
+width: 3.5rem;
+height: 1.6rem;
+flex: none;
+border: 2px solid var(--pencil);
+border-radius: 999px;
+background: var(--paper-deep);
+overflow: hidden;
+transition: background-color 0.3s var(--ease-out);
+}
+.switch__state {
+position: absolute;
+right: 0.35rem;
+font: 700 0.62rem/1 var(--font-mono), var(--font-body);
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--pencil);
+}
+.switch__knob {
+position: absolute;
+top: 2px;
+left: 2px;
+width: calc(1.6rem - 8px);
+height: calc(1.6rem - 8px);
+border: 2px solid var(--pencil);
+border-radius: 50%;
+background: var(--card);
+box-shadow: 0 1px 0 var(--pencil);
+transition: transform 0.4s var(--ease-spring);
+}
+.switch[aria-pressed='true'] .switch__track { background: var(--leaf); }
+.switch[aria-pressed='true'] .switch__state { right: auto; left: 0.45rem; color: #fff; }
+.switch[aria-pressed='true'] .switch__knob { transform: translateX(1.9rem); }
+.btn, .switch { max-width: 100%; }
+.switch__label { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::after {
+content: '';
+position: absolute;
+z-index: -1;
+inset: 0;
+background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+transform: translateX(-120%);
+transition: transform 0.6s var(--ease-out);
+pointer-events: none;
+}
+.btn:hover::after { transform: translateX(120%); }
+.ways-out input[type='search'] { transition: box-shadow 0.2s var(--ease-out); box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08); }
+.ways-out input[type='search']:focus { box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08), 0 0 0 4px rgb(31 95 158 / 0.25); }
+@media (forced-colors: active) {
+.langs::before { background: Highlight; }
+.langs__opt[aria-pressed='true'] { color: HighlightText; }
+.switch__track { border-color: ButtonText; }
+}
 @font-face {
 font-family: 'Patrick Hand';
 src: url('/assets/fonts/patrick-hand-latin-400.woff2') format('woff2');
@@ -228,7 +328,7 @@ margin-left: 0.15em;
 padding: 0.14em 0.55em 0.1em;
 border: 0.13em solid currentColor;
 border-radius: 0.28em;
-box-shadow: inset 0 0 0 0.07em var(--paper), inset 0 0 0 0.14em currentColor; 
+box-shadow: inset 0 0 0 0.07em var(--paper), inset 0 0 0 0.14em currentColor;
 color: var(--ink);
 font: 700 clamp(1.3rem, 5.4vw, 2.3rem)/1.1 var(--font-mono);
 letter-spacing: 0.08em;
@@ -278,7 +378,7 @@ font-weight: 600;
 .ways-out { margin-bottom: 1.5rem; }
 .counter {
 display: grid;
-grid-template-columns: minmax(0, 1fr); 
+grid-template-columns: minmax(0, 1fr);
 gap: 1.25rem;
 align-items: start;
 }
@@ -755,6 +855,14 @@ color: var(--pencil);
 font: 1.15rem var(--font-hand);
 }
 .postcards__row input:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.postcards__row input {
+background: #fff linear-gradient(transparent calc(100% - 0.65rem), rgb(31 95 158 / 0.16) calc(100% - 0.65rem) calc(100% - 0.55rem), transparent 0);
+box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08);
+transition: box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.postcards__row input:focus { outline: 3px solid transparent; border-color: var(--sky); box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08), 0 0 0 4px rgb(31 95 158 / 0.25); }
+.btn:disabled::after { display: none; }
+.btn:disabled:hover, .btn:disabled:active { transform: none; box-shadow: 0 3px 0 var(--pencil); }
 .postcards__hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--pencil-soft); }
 .postcards__status { margin: 0.4rem 0 0; font-weight: 600; min-height: 1.4em; }
 .album { grid-column: 1 / -1; }
@@ -853,6 +961,7 @@ transform: rotate(-4deg);
   <link rel="modulepreload" href="/assets/js/strings.js">
   <link rel="modulepreload" href="/assets/js/sw-url.js">
   <link rel="modulepreload" href="/assets/js/voice.js">
+  <link rel="modulepreload" href="/assets/js/wall.js">
 <!-- MODULES:END -->
   <script type="module" src="/assets/js/main.js"></script>
   <noscript><style>.needs-js { display: none !important; }</style></noscript>
@@ -865,22 +974,41 @@ transform: rotate(-4deg);
       Bureau of Lost Pages
     </a>
     <div class="controls needs-js">
-      <div class="langs" role="group" aria-label="Language" id="langs">
-        <button type="button" class="chip" data-lang="en" lang="en" aria-pressed="true">EN</button>
-        <button type="button" class="chip" data-lang="hi" lang="hi" aria-pressed="false">हिं</button>
-        <button type="button" class="chip" data-lang="es" lang="es" aria-pressed="false">ES</button>
+      <div class="langs" role="group" aria-label="Language" id="langs" style="--i: 0">
+        <button type="button" class="langs__opt" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="langs__opt" data-lang="hi" lang="hi" aria-pressed="false">हिं</button>
+        <button type="button" class="langs__opt" data-lang="es" lang="es" aria-pressed="false">ES</button>
       </div>
-      <button type="button" class="chip chip--toggle" id="sound-toggle" aria-pressed="true">Sound<span class="chip__state" aria-hidden="true">on</span></button>
-      <button type="button" class="chip chip--toggle" id="voice-toggle" aria-pressed="false">Mothball’s voice<span class="chip__state" aria-hidden="true">off</span></button>
+      <button type="button" class="switch" id="sound-toggle" aria-pressed="true"><span class="switch__label">Sound</span><span class="switch__track" aria-hidden="true"><span class="switch__state">on</span><span class="switch__knob"></span></span></button>
+      <button type="button" class="switch" id="voice-toggle" aria-pressed="false"><span class="switch__label">Mothball’s voice</span><span class="switch__track" aria-hidden="true"><span class="switch__state">off</span><span class="switch__knob"></span></span></button>
     </div>
   </header>
 
   <main id="main" class="wrap office">
     <section class="sign" aria-labelledby="sign-title">
       <p class="sign__kicker" data-i18n="sign.kicker">Bureau of Lost Pages · Returned letters</p>
-      <h1 id="sign-title" data-i18n="sign.title">404 — Return to sender.</h1>
+      <h1 id="sign-title" class="sign__title">
+        <span class="sign__code">404<svg class="sign__frank" viewBox="0 0 300 115" aria-hidden="true" focusable="false">
+          <defs><path id="pm-ring" d="M240 57m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs>
+          <g class="frank__waves" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+            <path d="M2 36q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+            <path d="M2 50q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+            <path d="M2 64q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+            <path d="M2 78q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+          </g>
+          <g class="frank__ring">
+            <circle cx="240" cy="57" r="49" fill="none" stroke="currentColor" stroke-width="3"/>
+            <circle cx="240" cy="57" r="31" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <text class="frank__arc"><textPath href="#pm-ring" startOffset="0">BUREAU OF LOST PAGES ✦ ADDRESS NOT FOUND ✦</textPath></text>
+            <text class="frank__date" id="pm-date" x="240" y="56" text-anchor="middle">29 NOV</text>
+            <text class="frank__office" id="pm-office" x="240" y="70" text-anchor="middle">LOST PAGES</text>
+          </g>
+        </svg></span>
+        <span class="sign__stamp" data-i18n="sign.stamp">Return to sender</span>
+      </h1>
       <p class="sign__explain" data-i18n="sign.explain">There's no page at this address. It may have moved, or a letter fell out while it was being typed.</p>
       <p class="quick" id="quick" hidden></p>
+      <p class="mailslot" id="mailslot" hidden><span id="mailslot-text" data-i18n="mail.before">Rather write? Email</span> <a id="mailslot-link" href="#"></a> <span id="mailslot-after" data-i18n="mail.after">with the lost address as the subject. Mothball writes back.</span></p>
     </section>
 
     <nav id="ways-out" class="ways-out" aria-label="Ways out">
@@ -913,6 +1041,7 @@ transform: rotate(-4deg);
             <g transform="translate(354 116)"><rect width="22" height="15" rx="2" fill="#fffbea"/><path d="M0 0l11 8 11-8" fill="none"/></g>
             <g transform="translate(310 156) rotate(-4)"><rect width="26" height="17" rx="2" fill="#d6e8f7"/><path d="M0 0l13 9 13-9" fill="none"/></g>
           </g>
+          <g class="arrivals" id="arrivals" stroke="#36323f" stroke-width="1.4" stroke-linejoin="round"></g>
           <g class="lamp">
             <path d="M352 0v34" stroke="#36323f" stroke-width="2"/>
             <circle class="lamp__glow" cx="352" cy="58" r="30" fill="#fff6d0" opacity=".9"/>
@@ -978,6 +1107,7 @@ transform: rotate(-4deg);
           <span class="bell__label" data-i18n="bell.label">Ring for Mothball</span>
         </button>
         </div>
+        <p class="wall" id="wall" hidden><span class="wall__dot" aria-hidden="true"></span><span id="wall-text"></span> <a class="wall__link" href="/dead-letters" data-i18n="wall.museum">See the Dead Letter Office</a></p>
         <p class="visually-hidden" id="bell-hint" data-i18n="bell.hint">Mothball, the postal moth, will read your returned letter and help you deliver it.</p>
 
         <div class="bubble needs-js" id="bubble">
@@ -988,6 +1118,7 @@ transform: rotate(-4deg);
 
       <section class="letter needs-js" id="letter" aria-labelledby="letter-title" data-status="pending">
         <h2 id="letter-title" class="letter__title" data-i18n="letter.title">Your returned letter</h2>
+        <div class="slot" aria-hidden="true"><span data-i18n="slot.label">Letters</span></div>
         <div class="envelope" id="envelope">
           <div class="envelope__note" id="note" hidden tabindex="-1"></div>
           <div class="envelope__body">
@@ -1109,6 +1240,7 @@ transform: rotate(-4deg);
 
   <footer class="wrap page-footer">
     <p data-i18n="footer.line">Bureau of Lost Pages · a pocket post office for links that went astray.</p>
+    <p class="footer__rooms"><a href="/dead-letters" data-i18n="footer.museum">The Dead Letter Office (a museum of near misses)</a> · <a href="/engine-room" data-i18n="footer.engine">The engine room</a></p>
     <p class="secret-hint needs-js" data-i18n="secret.hint">Night staff knock: 4 · 0 · 4</p>
   </footer>
 <!-- LEDGER-JSON:START -->

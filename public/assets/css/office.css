@@ -16,8 +16,61 @@
 
 .office { padding-bottom: 2rem; }
 
-/* ---------- Sign ---------- */
-.sign { padding-block: 0.5rem 1rem; max-width: 46rem; }
+/* ---------- Sign: a giant franked 404 and a rubber RETURN TO SENDER ---------- */
+.sign { padding-block: 0.25rem 1rem; max-width: 52rem; overflow-x: clip; /* the franking mark may run off a tiny or zoomed screen; the page never scrolls sideways */ }
+.sign__title { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.sign h1.sign__title { margin: 0.3rem 0 0.9rem; }
+.sign__code {
+  position: relative;
+  display: inline-block;
+  font: 700 clamp(3.6rem, 25vw, 11.5rem)/0.9 var(--font-mono);
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  /* A riso-style misprint: the pink plate landed a little off the red one. */
+  text-shadow: 0.04em 0.035em 0 var(--ink-wash);
+}
+/* The cancellation mark is sized in the 404's own em, so it lines up at every screen size. */
+.sign__frank {
+  position: absolute;
+  left: -0.03em;
+  top: -0.04em;
+  width: 2.75em;
+  height: auto;
+  overflow: visible;
+  color: var(--pencil);
+  opacity: 0.62;
+  mix-blend-mode: multiply;
+  text-shadow: none;
+  pointer-events: none;
+}
+.frank__arc { font: 700 8.6px var(--font-mono); letter-spacing: 0.6px; fill: currentColor; }
+.frank__date { font: 700 14px var(--font-mono); letter-spacing: 0.5px; fill: currentColor; }
+.frank__office { font: 700 7.5px var(--font-mono); letter-spacing: 0.8px; fill: currentColor; }
+.sign__stamp {
+  display: inline-block;
+  margin-left: 0.15em;
+  padding: 0.14em 0.55em 0.1em;
+  border: 0.13em solid currentColor;
+  border-radius: 0.28em;
+  box-shadow: inset 0 0 0 0.07em var(--paper), inset 0 0 0 0.14em currentColor; /* a double rule, like a rubber stamp */
+  color: var(--ink);
+  font: 700 clamp(1.3rem, 5.4vw, 2.3rem)/1.1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  max-width: calc(100% - 0.5em);
+  transform: rotate(-3.5deg);
+  /* Ink that didn't quite take: a speckle mask. */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: hero-slam 0.5s 0.3s var(--ease-out) backwards;
+}
+@keyframes hero-slam {
+  0% { transform: rotate(-12deg) scale(2.3); opacity: 0; }
+  65% { transform: rotate(-3.5deg) scale(0.95); opacity: 1; }
+  100% { transform: rotate(-3.5deg) scale(1); }
+}
+.mailslot { margin: 0.8rem 0 0; max-width: 40rem; }
+.mailslot a { font-weight: 800; overflow-wrap: anywhere; }
 .sign__kicker {
   margin: 0;
   font: 700 0.8rem/1.2 var(--font-mono);
@@ -153,7 +206,30 @@
 .letter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
 .letter__title { margin: 0; font-size: 1.15rem; color: var(--pencil); }
 
-.envelope { position: relative; perspective: 900px; }
+.envelope { position: relative; perspective: 900px; animation: arrive 0.8s 0.15s var(--ease-spring) backwards; }
+/* The returned letter drops out of the mail slot when the page opens. */
+@keyframes arrive { 0% { transform: translateY(-3.2rem) rotate(-5deg) scale(0.96); opacity: 0; } 35% { opacity: 1; } 100% { transform: none; } }
+.slot {
+  position: relative;
+  z-index: 4;
+  width: 64%;
+  height: 1.05rem;
+  margin: 1.5rem auto -0.55rem;
+  border: 3px solid #c8962f;
+  border-radius: 999px;
+  background: linear-gradient(#3a2f12, #6b5622);
+  box-shadow: 0 2px 0 #e2a33c, inset 0 2px 3px rgb(0 0 0 / 0.5);
+}
+.slot span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.2rem);
+  transform: translateX(-50%);
+  font: 700 0.72rem/1 var(--font-mono);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--pencil-soft);
+}
 .envelope__body {
   position: relative;
   z-index: 2;
@@ -387,6 +463,8 @@
 .envelope__note.is-rising { animation: note-rise 0.7s var(--ease-spring); }
 .envelope__note p { margin: 0 0 0.3rem; }
 .envelope__note .sig { text-align: right; color: var(--ink); }
+.envelope__note .note__ps { margin-top: 0.7rem; padding-top: 0.45rem; border-top: 1.5px dashed var(--line); font-family: var(--font-body); font-size: 0.95rem; line-height: 1.45; }
+.envelope__note .note__ps a { font-weight: 800; }
 .envelope__note .note__go { margin-top: 0.6rem; font-family: var(--font-body); font-size: 1rem; line-height: 1.4; }
 .envelope__note ul { margin: 0.2rem 0 0.4rem; padding-left: 1.1rem; font-family: var(--font-body); font-size: 1rem; line-height: 1.6; }
 @keyframes note-rise { 0% { transform: translateY(70%); opacity: 0; } 100% { transform: none; opacity: 1; } }
@@ -401,16 +479,34 @@
 
 /* ---------- Reduced motion: still, but complete ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .mb, .mb__wing, .lamp__glow, .tile--offer, .tile--extra, .stamper, .jar__dot::after { animation: none !important; }
+  .mb, .mb__wing, .lamp__glow, .tile--offer, .tile--extra, .stamper, .jar__dot::after, .wall__dot::after,
+  .sign__stamp, .envelope, .arrival__env { animation: none !important; }
   .envelope.is-open .envelope__flap::before { opacity: 0; }
   .envelope.is-open .envelope__flap::after { opacity: 1; }
 }
-.is-reduced .mb, .is-reduced .mb__wing, .is-reduced .lamp__glow, .is-reduced .tile--offer, .is-reduced .tile--extra { animation: none !important; }
+.is-reduced .mb, .is-reduced .mb__wing, .is-reduced .lamp__glow, .is-reduced .tile--offer, .is-reduced .tile--extra,
+.is-reduced .sign__stamp, .is-reduced .envelope, .is-reduced .arrival__env { animation: none !important; }
 
 @media (forced-colors: active) {
   .stamp { outline-color: CanvasText; }
   .tile { border-color: ButtonText; }
 }
+
+/* ---------- The sorting wall: letters coming back from everywhere ---------- */
+.arrival__env { transform-box: fill-box; transform-origin: 50% 0%; }
+.arrival.is-new .arrival__env { animation: wall-drop 0.75s var(--ease-spring); }
+@keyframes wall-drop { 0% { transform: translateY(-30px) rotate(-16deg); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; } }
+.wall {
+  margin: 0;
+  padding: 0.55rem 0.95rem;
+  border-top: 2px dashed var(--line);
+  background: #fff7d6;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1f5a3c;
+}
+.wall__dot { display: inline-block; margin-right: 0.5rem; vertical-align: 0.05em; }
+.wall__link { font-weight: 800; }
 
 /* ---------- Extras: the jar and the postcards ---------- */
 .extras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 2rem; }
@@ -447,9 +543,9 @@
 .jar__line { margin: 0.6rem 0 0; }
 .jar__live { display: flex; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0; font-weight: 600; color: #1f5a3c; }
 .jar__live[hidden] { display: none; }
-.jar__dot { position: relative; width: 0.6rem; height: 0.6rem; flex: none; border-radius: 50%; background: #2f8a57; }
+.jar__dot, .wall__dot { position: relative; width: 0.6rem; height: 0.6rem; flex: none; border-radius: 50%; background: #2f8a57; }
 /* The pulse is a ring that grows and fades: transform and opacity only, so it stays on the compositor. */
-.jar__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(47 138 87 / 0.45); animation: live-pulse 2s ease-out infinite; }
+.jar__dot::after, .wall__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(47 138 87 / 0.45); animation: live-pulse 2s ease-out infinite; }
 @keyframes live-pulse { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
 .flying-letter--live { color: #1f5a3c; }
 .jar__chart { margin-top: 0.8rem; }
@@ -526,6 +622,15 @@
   font: 1.15rem var(--font-hand);
 }
 .postcards__row input:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+/* The postcard field is a strip of ruled card; focus lights a soft sky ring (and a real outline in forced colours). */
+.postcards__row input {
+  background: #fff linear-gradient(transparent calc(100% - 0.65rem), rgb(31 95 158 / 0.16) calc(100% - 0.65rem) calc(100% - 0.55rem), transparent 0);
+  box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08);
+  transition: box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.postcards__row input:focus { outline: 3px solid transparent; border-color: var(--sky); box-shadow: inset 0 2px 0 rgb(54 50 63 / 0.08), 0 0 0 4px rgb(31 95 158 / 0.25); }
+.btn:disabled::after { display: none; }
+.btn:disabled:hover, .btn:disabled:active { transform: none; box-shadow: 0 3px 0 var(--pencil); }
 .postcards__hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--pencil-soft); }
 .postcards__status { margin: 0.4rem 0 0; font-weight: 600; min-height: 1.4em; }
 
