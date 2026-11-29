@@ -2,7 +2,7 @@
 // Online, every request goes to the network first and passes through unchanged (a 404 stays a 404).
 // Offline, real pages come from the cache, and any unknown address gets the cached 404 page with status 404.
 
-const CACHE = 'bolp-v3';
+const CACHE = 'bolp-v4';
 const ASSETS = [
   '/',
   '/sitemap',

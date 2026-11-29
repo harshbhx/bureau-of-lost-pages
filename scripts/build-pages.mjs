@@ -143,3 +143,14 @@ swap('LEDGER-JSON', `  <script type="application/json" id="ledger-data">${JSON.s
 await writeFile(f404, html);
 
 console.log(`built ${count} pages + sitemap + search + counter.svg; 404.html blocks updated`);
+// Inline the counter's CSS (comments and indentation stripped; nothing else is changed).
+{
+  const css = (await Promise.all(['base.css', 'office.css'].map((n) => readFile(join(pub, 'assets/css', n), 'utf8'))))
+    .join('\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\n\s*\n+/g, '\n')
+    .replace(/^\s+/gm, '')
+    .replace(/[ \t]+$/gm, '')
+    .trim();
+  swap('CSS', `  <style>\n${css}\n  </style>`);
+}
