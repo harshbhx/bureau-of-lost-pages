@@ -143,12 +143,24 @@ let count = 0;
 for (const p of ledger.pages) {
   if (['/', '/sitemap', '/search'].includes(p.path)) continue;
   const room = ROOMS[p.path];
-  const body = `    <p class="page__kicker">Filed under <code>${esc(p.path)}</code></p>
-    <h1>${esc(p.title.en)}</h1>
-    <p class="page__blurb">${esc(p.blurb.en)}</p>
-${room ? `${room.body}\n` : ''}    <p class="page__note" lang="hi">${esc(p.title.hi)} — ${esc(p.blurb.hi)}</p>
-    <p class="page__note" lang="es">${esc(p.title.es)} — ${esc(p.blurb.es)}</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+  const floor = floorOf(p.path);
+  const body = `    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">${esc(floor)}</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(p.title.en)}</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>${esc(p.path)}</code></p>
+        <h1>${esc(p.title.en)}</h1>
+        <p class="page__blurb">${esc(p.blurb.en)}</p>
+        <p class="cta"><a class="btn btn--ink" href="/${esc(p.path.slice(1))}x">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+${room ? `${room.body}\n` : ''}    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>${esc(p.title.hi)}</b><span>${esc(p.blurb.hi)}</span><small>हिन्दी</small></li>
+        <li lang="es"><b>${esc(p.title.es)}</b><span>${esc(p.blurb.es)}</span><small>Español</small></li>
+      </ul>
+    </section>
 ${moreHtml(p.path)}`;
   await write(`${p.path.slice(1)}.html`, shell({ title: p.title.en, description: p.blurb.en, body, current: p.path, scripts: room?.scripts || '' }));
   count++;

@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/pricing</code></p>
-    <h1>Postage rates</h1>
-    <p class="page__blurb">Forwarding a lost page costs nothing. Kind words are accepted as tips.</p>
-    <p class="page__note" lang="hi">डाक दरें — खोया पेज आगे भेजना मुफ़्त है। अच्छे शब्द टिप में चलते हैं।</p>
-    <p class="page__note" lang="es">Tarifas postales — Reenviar una página perdida no cuesta nada. Se aceptan palabras amables como propina.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Ground floor: the counter</a> <span aria-hidden="true">›</span> <span aria-current="page">Postage rates</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/pricing</code></p>
+        <h1>Postage rates</h1>
+        <p class="page__blurb">Forwarding a lost page costs nothing. Kind words are accepted as tips.</p>
+        <p class="cta"><a class="btn btn--ink" href="/pricingx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>डाक दरें</b><span>खोया पेज आगे भेजना मुफ़्त है। अच्छे शब्द टिप में चलते हैं।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Tarifas postales</b><span>Reenviar una página perdida no cuesta nada. Se aceptan palabras amables como propina.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/"><b>Front counter</b><span>Where every letter starts. Ring the bell if nobody&#39;s here.</span></a></li>
       <li><a href="/send"><b>Send a letter</b><span>Write the address carefully. Every letter counts, literally.</span></a></li>

@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/locations</code></p>
-    <h1>Branches</h1>
-    <p class="page__blurb">Every broken link on the web is technically one of our branches.</p>
-    <p class="page__note" lang="hi">शाखाएँ — वेब का हर टूटा लिंक असल में हमारी एक शाखा है।</p>
-    <p class="page__note" lang="es">Sucursales — Cada enlace roto de la web es, técnicamente, una sucursal nuestra.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Second floor: the Bureau</a> <span aria-hidden="true">›</span> <span aria-current="page">Branches</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/locations</code></p>
+        <h1>Branches</h1>
+        <p class="page__blurb">Every broken link on the web is technically one of our branches.</p>
+        <p class="cta"><a class="btn btn--ink" href="/locationsx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>शाखाएँ</b><span>वेब का हर टूटा लिंक असल में हमारी एक शाखा है।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Sucursales</b><span>Cada enlace roto de la web es, técnicamente, una sucursal nuestra.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/about"><b>About the Bureau</b><span>A pocket post office for links that went astray, run by one very small moth.</span></a></li>
       <li><a href="/about/team"><b>The counter staff</b><span>One moth, one bell, one rubber stamp. We are a small team.</span></a></li>

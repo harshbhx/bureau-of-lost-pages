@@ -28,9 +28,16 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/dead-letters</code></p>
-    <h1>The Dead Letter Office</h1>
-    <p class="page__blurb">A museum of every address the internet got almost right. Your typo might be hanging here.</p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">First floor: play</a> <span aria-hidden="true">›</span> <span aria-current="page">The Dead Letter Office</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/dead-letters</code></p>
+        <h1>The Dead Letter Office</h1>
+        <p class="page__blurb">A museum of every address the internet got almost right. Your typo might be hanging here.</p>
+        <p class="cta"><a class="btn btn--ink" href="/dead-lettersx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
     <div class="museum__plaque">
       <p class="museum__count"><b data-museum="total">0</b> exhibits · <b data-museum="visits">0</b> lost visits recovered</p>
       <p data-museum="star" hidden></p>
@@ -40,9 +47,13 @@
       <li class="exhibit exhibit--empty"><p>The curator is hanging tonight's letters.</p></li>
     </ol>
     <p class="room__try"><a class="btn btn--ink" href="/dead-leters">Lose a letter on purpose</a></p>
-    <p class="page__note" lang="hi">डेड लेटर ऑफ़िस — उन सभी पतों का संग्रहालय जो इंटरनेट ने लगभग सही लिखे। शायद आपकी गलती भी यहाँ टँगी हो।</p>
-    <p class="page__note" lang="es">La Oficina de Cartas Muertas — Un museo de cada dirección que internet casi escribió bien. Puede que tu errata esté colgada aquí.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>डेड लेटर ऑफ़िस</b><span>उन सभी पतों का संग्रहालय जो इंटरनेट ने लगभग सही लिखे। शायद आपकी गलती भी यहाँ टँगी हो।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>La Oficina de Cartas Muertas</b><span>Un museo de cada dirección que internet casi escribió bien. Puede que tu errata esté colgada aquí.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/stamps"><b>The stamp album</b><span>One stamp for every visit. The rare one is hidden in the sorting room.</span></a></li>
       <li><a href="/postcards"><b>Postcards from the lost</b><span>Notes left by visitors for the next person who gets lost.</span></a></li>

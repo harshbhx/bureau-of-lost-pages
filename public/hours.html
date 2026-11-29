@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/hours</code></p>
-    <h1>Opening hours</h1>
-    <p class="page__blurb">Open whenever someone gets lost, which is always.</p>
-    <p class="page__note" lang="hi">खुलने का समय — जब भी कोई भटके, तब खुला। यानी हमेशा।</p>
-    <p class="page__note" lang="es">Horario — Abierto cuando alguien se pierde, o sea, siempre.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Second floor: the Bureau</a> <span aria-hidden="true">›</span> <span aria-current="page">Opening hours</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/hours</code></p>
+        <h1>Opening hours</h1>
+        <p class="page__blurb">Open whenever someone gets lost, which is always.</p>
+        <p class="cta"><a class="btn btn--ink" href="/hoursx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>खुलने का समय</b><span>जब भी कोई भटके, तब खुला। यानी हमेशा।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Horario</b><span>Abierto cuando alguien se pierde, o sea, siempre.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/about"><b>About the Bureau</b><span>A pocket post office for links that went astray, run by one very small moth.</span></a></li>
       <li><a href="/about/team"><b>The counter staff</b><span>One moth, one bell, one rubber stamp. We are a small team.</span></a></li>

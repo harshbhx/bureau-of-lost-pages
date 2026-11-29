@@ -29,9 +29,16 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/engine-room</code></p>
-    <h1>The engine room</h1>
-    <p class="page__blurb">The pipes and machines behind the counter, each one shown working for you right now.</p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">First floor: play</a> <span aria-hidden="true">›</span> <span aria-current="page">The engine room</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/engine-room</code></p>
+        <h1>The engine room</h1>
+        <p class="page__blurb">The pipes and machines behind the counter, each one shown working for you right now.</p>
+        <p class="cta"><a class="btn btn--ink" href="/engine-roomx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
     <ol class="engine">
       <li class="machine"><h2>The sorting office <span class="machine__part">Cloudflare Workers + static assets</span></h2>
         <p>Your request was sorted at <b data-engine="office">a Cloudflare data centre near you</b>. Every real page is a file served from there; every unknown address goes to the counter with a real <code>404</code> status.</p></li>
@@ -52,9 +59,13 @@
       <li class="machine"><h2>The spare key <span class="machine__part">Service worker</span></h2>
         <p>The counter still opens when you are offline, and a cached 404 still answers with a 404.</p></li>
     </ol>
-    <p class="page__note" lang="hi">इंजन रूम — काउंटर के पीछे की पाइपें और मशीनें, हर एक अभी आपके लिए काम करती दिखती है।</p>
-    <p class="page__note" lang="es">La sala de máquinas — Las tuberías y máquinas detrás del mostrador, cada una trabajando para ti ahora mismo.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>इंजन रूम</b><span>काउंटर के पीछे की पाइपें और मशीनें, हर एक अभी आपके लिए काम करती दिखती है।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>La sala de máquinas</b><span>Las tuberías y máquinas detrás del mostrador, cada una trabajando para ti ahora mismo.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/stamps"><b>The stamp album</b><span>One stamp for every visit. The rare one is hidden in the sorting room.</span></a></li>
       <li><a href="/postcards"><b>Postcards from the lost</b><span>Notes left by visitors for the next person who gets lost.</span></a></li>

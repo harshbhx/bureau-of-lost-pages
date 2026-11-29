@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/postcards</code></p>
-    <h1>Postcards from the lost</h1>
-    <p class="page__blurb">Notes left by visitors for the next person who gets lost.</p>
-    <p class="page__note" lang="hi">भटके लोगों के पोस्टकार्ड — अगले भटके हुए के लिए लोगों के छोड़े संदेश।</p>
-    <p class="page__note" lang="es">Postales de los perdidos — Notas que dejan los visitantes para la próxima persona perdida.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">First floor: play</a> <span aria-hidden="true">›</span> <span aria-current="page">Postcards from the lost</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/postcards</code></p>
+        <h1>Postcards from the lost</h1>
+        <p class="page__blurb">Notes left by visitors for the next person who gets lost.</p>
+        <p class="cta"><a class="btn btn--ink" href="/postcardsx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>भटके लोगों के पोस्टकार्ड</b><span>अगले भटके हुए के लिए लोगों के छोड़े संदेश।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Postales de los perdidos</b><span>Notas que dejan los visitantes para la próxima persona perdida.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/stamps"><b>The stamp album</b><span>One stamp for every visit. The rare one is hidden in the sorting room.</span></a></li>
       <li><a href="/dead-letters"><b>The Dead Letter Office</b><span>A museum of every address the internet got almost right. Your typo might be hanging here.</span></a></li>

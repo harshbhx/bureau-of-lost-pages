@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/privacy</code></p>
-    <h1>Privacy</h1>
-    <p class="page__blurb">We never read your address out loud. The jar keeps single letters; the museum keeps only near misses of our own pages.</p>
-    <p class="page__note" lang="hi">निजता — हम आपका पता किसी को नहीं बताते। जार में बस अकेले अक्षर रहते हैं; संग्रहालय में सिर्फ़ हमारे अपने पेजों के लगभग-सही पते।</p>
-    <p class="page__note" lang="es">Privacidad — Nunca leemos tu dirección en voz alta. El frasco guarda letras sueltas; el museo, solo casi aciertos de nuestras propias páginas.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">The small print</a> <span aria-hidden="true">›</span> <span aria-current="page">Privacy</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/privacy</code></p>
+        <h1>Privacy</h1>
+        <p class="page__blurb">We never read your address out loud. The jar keeps single letters; the museum keeps only near misses of our own pages.</p>
+        <p class="cta"><a class="btn btn--ink" href="/privacyx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>निजता</b><span>हम आपका पता किसी को नहीं बताते। जार में बस अकेले अक्षर रहते हैं; संग्रहालय में सिर्फ़ हमारे अपने पेजों के लगभग-सही पते।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Privacidad</b><span>Nunca leemos tu dirección en voz alta. El frasco guarda letras sueltas; el museo, solo casi aciertos de nuestras propias páginas.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/terms"><b>Terms</b><span>Please don&#39;t post live crickets. That&#39;s the whole list.</span></a></li>
       <li><a href="/accessibility"><b>Accessibility</b><span>Everything here works with a keyboard, a screen reader and with motion turned off.</span></a></li>

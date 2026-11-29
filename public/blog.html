@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/blog</code></p>
-    <h1>Bureau bulletin</h1>
-    <p class="page__blurb">Short notes from behind the counter.</p>
-    <p class="page__note" lang="hi">ब्यूरो बुलेटिन — काउंटर के पीछे से छोटी-छोटी बातें।</p>
-    <p class="page__note" lang="es">Boletín de la Oficina — Notas breves desde detrás del mostrador.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Reading room</a> <span aria-hidden="true">›</span> <span aria-current="page">Bureau bulletin</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/blog</code></p>
+        <h1>Bureau bulletin</h1>
+        <p class="page__blurb">Short notes from behind the counter.</p>
+        <p class="cta"><a class="btn btn--ink" href="/blogx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>ब्यूरो बुलेटिन</b><span>काउंटर के पीछे से छोटी-छोटी बातें।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Boletín de la Oficina</b><span>Notas breves desde detrás del mostrador.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/blog/how-to-address-a-letter"><b>How to address a letter</b><span>Slashes go between the words. Spaces do not go anywhere.</span></a></li>
       <li><a href="/blog/moth-care"><b>Caring for your postal moth</b><span>Warm lamp, dry envelopes, no wool jumpers nearby.</span></a></li>
