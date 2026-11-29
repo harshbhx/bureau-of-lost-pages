@@ -19,6 +19,7 @@ The brief asked for "a tiny postal worker with a letter addressed to a page that
 3. **Letter tiles.** The missing letter waits in a dashed slot; the extra one wiggles; swapped letters glow. Tap them, or **Fix it all**.
 4. **The stamp lands.** FORWARDED, TRY THESE, or RETURN TO SENDER, on a scalloped stamp in strawberry ink.
 5. **Lift the flap.** Inside is a forwarding note written by the page itself, with **Deliver me there →**.
+6. **Arrive.** The page you land on says *Delivered by Mothball*.
 
 Around the counter:
 
@@ -45,13 +46,15 @@ No framework and no build step for the site. Vanilla HTML, CSS and ES modules.
 
 ## Run it
 
+Needs Node 22.12 or newer (Wrangler 4 requires it).
+
 ```bash
 npm install
 npm run build-pages                      # pages + sitemap + search from the ledger
 npx wrangler d1 migrations apply bolp-shelf --local
 npm run dev                              # http://localhost:8787/prcing
-npm test                                 # 62 unit tests (guesser, sanitising, ledger, languages)
-npx playwright install chromium && npx playwright test   # judge-style checks + screenshots + axe
+npm test                                 # 94 unit tests (guesser, filter, ledger, languages, memory)
+npx playwright install chromium && npx playwright test   # 43 browser checks: judge-style, red-team, screenshots, axe
 ```
 
 Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml` deploys and then runs `tools/check-404.sh` against the live URL). Check any deployment with `bash tools/check-404.sh https://<host>`.
@@ -61,7 +64,9 @@ Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml`
 - Every interaction is a real button with a spoken label. The whole flow (bell → tiles → lift → deliver) works by keyboard; focus moves to the next step.
 - Mothball's lines go to one polite live region; nothing is only spoken.
 - Reduced motion: no flying, wiggling or slamming. Every step still works.
-- axe: zero violations in 15 states at 360, 768 and 1440 px (`test/shots.spec.mjs`).
+- axe: zero violations in 15 states at 360, 768 and 1440 px (`test/shots.spec.mjs`), and on the home page and real pages.
+- No sideways scroll at 320 px in any language, with text at 200%, or with a 100-character address.
+- With JavaScript off there are no dead controls: you get the sign, the ways out and every page.
 - Lighthouse mobile on the 404 page: Performance 97, Accessibility 100, Best practices 96, SEO 100 (local, uncompressed).
 
 ## Privacy and safety
@@ -81,6 +86,10 @@ bash tools/postcards.sh hide 12          # take one down
 ```
 
 `NOTES_MODE = "open"` in `wrangler.toml` publishes clean postcards at once; `SHELF_READONLY = "true"` freezes the jar and the postcards.
+
+## We tried to break it
+
+Before submitting we attacked our own page: about 90 hostile and ordinary addresses through the guesser, markup in the path and query, corrupted and blocked storage, a dead and a lying API, oversized and cross-site POSTs, l33t-speak in postcards, 320 px, 200% text and no JavaScript. What we found is in issues #21–#25 and fixed in the pull requests that close them; each fix has a test (`test/verify.spec.mjs`, `test/guesser.test.mjs`, `test/sanitize.test.mjs`, `test/memory.test.mjs`). CI runs them on every pull request.
 
 ## Credits
 

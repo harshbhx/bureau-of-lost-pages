@@ -11,7 +11,7 @@ bad()  { printf '  \033[31m✘\033[0m %s\n' "$1"; fail=$((fail+1)); }
 echo "Tools"
 if command -v node >/dev/null; then
   major="$(node -p 'process.versions.node.split(".")[0]')"
-  [ "$major" -ge 20 ] && pass "node $(node -v)" || bad "node $(node -v) (need ≥ 20)"
+  [ "$major" -ge 22 ] && pass "node $(node -v)" || bad "node $(node -v) (need ≥ 22.12: Wrangler 4 will not start on older versions)"
 else bad "node missing"; fi
 command -v npm  >/dev/null && pass "npm $(npm -v)" || bad "npm missing"
 command -v git  >/dev/null && pass "$(git --version)" || bad "git missing"

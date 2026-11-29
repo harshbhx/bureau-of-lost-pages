@@ -1,5 +1,7 @@
 # AGENTS.md — rules for coding agents
 
+> Written before kickoff. The world changed at kickoff to **The Pocket Post Office** (`docs/01-DESIGN-THINKING.md` §12 wins over everything below), and sound ended up as plain Web Audio rather than ZzFX. The hard rules, conventions and git workflow below are what the build followed.
+
 You are building **Bureau of Lost Pages**, a 404 page for the haX.baby 404 Hackathon (29 Nov 17:17 IST → 30 Nov 17:17 IST).
 
 Read before writing any code:
@@ -32,7 +34,7 @@ Read before writing any code:
 
 - Vanilla HTML, CSS, JavaScript (ES modules). **No frameworks, bundlers, TypeScript or CSS frameworks.** Outside parts only from 18-TOOLKIT (ZzFX for sound, inline Lucide SVGs, optionally Motion mini), self-hosted, credited in the README. Dev-only: Playwright + @axe-core/playwright.
 - Cloudflare Workers static assets + D1. Config in `wrangler.toml` (05-ARCHITECTURE §3).
-- Node ≥ 20 for scripts and tests (`node --test`).
+- Node ≥ 22.12 (Wrangler 4 requires it) for scripts and tests (`node --test`).
 - Formatting: 2 spaces, single quotes, semicolons, max line 100.
 - Files `kebab-case.js`; functions `camelCase`; CSS classes `kebab-case`, BEM-ish for components (`ticket__stamp`).
 - Small single-purpose modules (05-ARCHITECTURE §6). Pure logic (`guesser.js`, `seed.js`, `sanitize.js`) never touches the DOM, so Node can test it.

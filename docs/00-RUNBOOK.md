@@ -38,7 +38,7 @@ Tick these off in order.
 
 ### 0.3 Accounts and tools (allowed: "set up your tools")
 - [ ] Run `bash tools/preflight.sh` on every laptop until it shows 0 failures
-- [ ] Node 20+ installed; `npm i -g wrangler`; `wrangler login` works on both laptops
+- [ ] Node 22.12+ installed (Wrangler 4 requires it); `npm i -g wrangler`; `wrangler login` works on both laptops
 - [ ] GitHub CLI `gh auth login` works
 - [ ] Commit signing set up so commits show **Verified** (SSH signing key added to GitHub as a *Signing key*; `git config --global gpg.format ssh`, `user.signingkey`, `commit.gpgsign true`)
 - [ ] `git config --global user.name "Harsh Bhanushali"` and `user.email "bhanushaliharsh434@gmail.com"`

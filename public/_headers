@@ -4,7 +4,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 
 /assets/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /data/*
   Cache-Control: public, max-age=300
