@@ -175,10 +175,11 @@ async function boot() {
     offerLift();
   }
 
+  let tiles = null;
   function startTiles() {
     const segs = g.input.slice(1).split('/');
     const i = g.segIndex;
-    const tiles = createTiles({
+    tiles = createTiles({
       el: address,
       prefix: '/' + segs.slice(0, i).map((s) => s + '/').join(''),
       typedSeg: g.typedSeg,
@@ -298,13 +299,18 @@ async function boot() {
   // ---------- Top bar: language, sound, voice ----------
   const soundBtn = $('sound-toggle');
   const voiceBtn = $('voice-toggle');
+  // A toggle keeps one name ("Sound") and reports its state with aria-pressed; the on/off text is visual only.
+  function renderToggle(btn, key, on) {
+    const state = el('span', t(on ? 'controls.on' : 'controls.off'), 'chip__state');
+    state.setAttribute('aria-hidden', 'true');
+    btn.replaceChildren(t(key), state);
+    btn.setAttribute('aria-pressed', String(on));
+  }
   function renderControls() {
     for (const b of document.querySelectorAll('#langs [data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang()));
     $('langs').setAttribute('aria-label', t('controls.lang'));
-    soundBtn.setAttribute('aria-pressed', String(!sound.isMuted()));
-    soundBtn.textContent = t(sound.isMuted() ? 'controls.soundOff' : 'controls.soundOn');
-    voiceBtn.setAttribute('aria-pressed', String(voice.isEnabled()));
-    voiceBtn.textContent = t(voice.isEnabled() ? 'controls.voiceOn' : 'controls.voiceOff');
+    renderToggle(soundBtn, 'controls.sound', !sound.isMuted());
+    renderToggle(voiceBtn, 'controls.voice', voice.isEnabled());
   }
   if (voice.available()) {
     voiceBtn.hidden = false;
@@ -338,6 +344,8 @@ async function boot() {
     else line.textContent = t(...idleLine());
     if (!stamp.hidden) stamp.textContent = t(`stamp.${stamp.dataset.kind}`);
     if (state.opened) buildNote();
+    if (tiles && !state.fixed) tiles.render();
+    else if (!tiles) address.setAttribute('aria-label', t('letter.addressLabel', { address: address.textContent }));
     jar.render();
     postcards.render();
     if (state.step !== 'idle' && !$('pc-text').disabled) postcards.unlock();
