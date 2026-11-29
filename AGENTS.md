@@ -66,7 +66,7 @@ Read before writing any code:
 - **Commits are verified.** Sign commits (`git config commit.gpgsign true` with Harsh's SSH or GPG key registered on GitHub), or merge through GitHub so the merge commit is verified. Check that the badge says **Verified** on GitHub.
 - **Commit logically:** each commit is one coherent change (grouped files), not one file per commit and not one giant commit.
 - **Message format:** Conventional Commits, `type(scope): summary`, imperative, ≤ 72 chars, plus a short body when useful. Examples: `feat(guesser): score candidates with Damerau-Levenshtein`, `fix(worker): pass non-API paths to assets`, `test(guesser): cover swapped-letter typos`.
-- **Issue → PR → merge:** every change starts from a GitHub issue, goes on a branch `T20-guesser`, opens a PR that says `Closes #<n>`, gets merged (squash), and the branch is deleted. **Never leave a PR open.**
+- **Issues and PRs only for big changes.** Since the evening of 29 Nov, small changes go straight to `main` as logical commits; no issue or PR for them. If a PR is opened, it is squash-merged and never left open.
 - No Dependabot config. Never commit `.env`, `.dev.vars`, `node_modules/` or `.wrangler/`.
 - Never force-push `main`.
 - During the hackathon, speed matters: one person may merge their own PR once checks pass.
@@ -94,7 +94,7 @@ Read before writing any code:
 - Add features not in 01-DESIGN-THINKING without asking.
 - Put text inside the SVG (use HTML overlays, 02-DESIGN §6).
 - Block the page on the jar/noticeboard API.
-- Send anything to the server before the bell is rung, or ever send the typed path (only single letters go to the jar).
+- Send anything to the server before the bell is rung (the page request itself aside). Only single letters go to the jar; the museum keeps near misses of real pages only (`src/museum.js`), and the exhibit lookup stores nothing.
 - Store IPs, query strings or token-like strings.
 - Use `alert`, `confirm`, `prompt`, or external CDNs (CSP is `'self'`).
 - Touch `not_found_handling`, `run_worker_first` or the Worker passthrough without re-running `check-404`.

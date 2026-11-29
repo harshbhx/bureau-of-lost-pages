@@ -1,27 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Share card — Bureau of Lost Pages</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/office.css">
 <style>
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-.og{display:grid;grid-template-columns:580px 500px;gap:40px;padding:40px;height:630px;box-sizing:border-box;align-items:center}
+.og{position:relative;display:grid;grid-template-columns:640px 1fr;gap:20px;padding:46px 56px;height:630px;box-sizing:border-box;align-items:center}
 .t-kick{font:700 18px/1.2 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin:0}
-h1{font-size:72px;line-height:1;color:var(--ink);margin:12px 0 14px;letter-spacing:-.01em}
-.t-sub{font-size:24px;line-height:1.35;margin:0 0 22px;color:var(--pencil)}
-.envelope__body{min-height:0;padding:96px 24px 18px}
-.address{font-size:50px;margin:0}
-.art{width:500px;height:auto;background:var(--card);border:3px solid var(--pencil);border-radius:18px;box-shadow:var(--shadow)}
-.tile--offer{animation:none}
+.og .sign__title{margin:14px 0 18px}
+.og .sign__code{font-size:200px}
+.og .sign__stamp{font-size:38px;animation:none}
+.t-sub{font-size:25px;line-height:1.35;margin:0;color:var(--pencil);max-width:560px}
+.art{position:relative;height:520px}
+.art img.counter{position:absolute;right:0;top:20px;width:430px;background:var(--card);border:3px solid var(--pencil);border-radius:18px;box-shadow:var(--shadow);transform:rotate(-2deg)}
+.art img.issue{position:absolute;left:10px;bottom:0;width:210px;transform:rotate(6deg);filter:drop-shadow(0 4px 0 rgb(54 50 63/.35)) drop-shadow(0 14px 20px rgb(120 80 0/.25))}
 </style></head><body>
 <div class="og">
  <div>
   <p class="t-kick">Bureau of Lost Pages</p>
-  <h1>404 — Return to sender.</h1>
-  <p class="t-sub">A pocket post office for links that went astray. Put the missing letter back and Mothball forwards it.</p>
-  <div class="envelope"><div class="envelope__body">
-    <div class="envelope__flap" aria-hidden="true"></div>
-    <div class="postmark"><span>Returned</span><b>404</b><span>29 Nov</span></div>
-    <p class="stamp" data-kind="found">Forwarded</p>
-    <p class="envelope__label">To:</p>
-    <p class="address"><span class="ch">/pr</span><span class="tile tile--offer">i</span><span class="ch">cing</span></p>
-  </div></div>
+  <h1 class="sign__title"><span class="sign__code">404<svg class="sign__frank" viewBox="0 0 300 115" aria-hidden="true" focusable="false">
+          <defs><path id="pm-ring" d="M240 57m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs>
+          <g class="frank__waves" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+            <path d="M2 36q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+            <path d="M2 50q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+            <path d="M2 64q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+            <path d="M2 78q12-7 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0"/>
+          </g>
+          <g class="frank__ring">
+            <circle cx="240" cy="57" r="49" fill="none" stroke="currentColor" stroke-width="3"/>
+            <circle cx="240" cy="57" r="31" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <text class="frank__arc"><textPath href="#pm-ring" startOffset="0">BUREAU OF LOST PAGES ✦ ADDRESS NOT FOUND ✦</textPath></text>
+            <text class="frank__date"  x="240" y="56" text-anchor="middle">29 NOV</text>
+            <text class="frank__office"  x="240" y="70" text-anchor="middle">CLOUDFLARE</text>
+          </g>
+        </svg></span><span class="sign__stamp">Return to sender</span></h1>
+  <p class="t-sub">A pocket post office for links that went astray. Mothball the postal moth puts the missing letter back and forwards it.</p>
  </div>
- <img class="art" src="/assets/img/counter.svg" alt="">
+ <div class="art"><img class="counter" src="/assets/img/counter.svg" alt=""><img class="issue" id="og-stamp" alt=""></div>
 </div></body></html>
