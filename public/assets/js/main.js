@@ -14,6 +14,7 @@ import { voice } from './voice.js';
 import { createAlbum } from './album.js';
 import { watchSecret } from './secret.js';
 import { seedFrom } from './seed.js';
+import { connectLive } from './live.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -140,11 +141,30 @@ async function boot() {
   }
 
   // Shared layer: loads in the background and never blocks the counter.
-  const jar = createJar({ t, lang, reducedMotion });
+  // A random id for this tab, so the live counter can skip echoing our own letters back to us.
+  const senderId = Math.random().toString(36).slice(2, 12).padEnd(8, '0');
+  const jar = createJar({ t, lang, reducedMotion, senderId });
   const postcards = createPostcards({ t, lang, memory });
   jar.load();
   postcards.load();
   document.addEventListener('bolp:ring', () => postcards.unlock(), { once: true });
+
+  // Live: other lost visitors at the counter right now, and their letters as they fix them.
+  const liveBox = $('jar-live');
+  let others = 0;
+  const renderLive = () => {
+    liveBox.hidden = others < 1;
+    $('jar-live-text').textContent = others === 1 ? t('live.one') : t('live.many', { n: others });
+  };
+  connectLive({
+    id: senderId,
+    onPresence: (n) => {
+      others = Math.max(0, n - 1);
+      renderLive();
+    },
+    onLetters: (letters) => jar.receive(letters),
+  });
+  document.addEventListener('bolp:lang', renderLive);
   document.addEventListener('bolp:fixed', () => {
     if (g.status !== 'found' || !g.edits?.length) return;
     const letters = g.edits

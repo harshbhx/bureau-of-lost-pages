@@ -23,7 +23,7 @@ The brief asked for "a tiny postal worker with a letter addressed to a page that
 
 Around the counter:
 
-- **The Dead Letter Jar.** Every letter the internet dropped or added by mistake tonight, worldwide. Your fixed letter flies in. Only single letters are ever stored, so nothing in it can be rude or private.
+- **The Dead Letter Jar, live.** Every letter the internet dropped or added by mistake tonight, worldwide. Your fixed letter flies in, and you see how many other lost visitors are at the counter right now and their letters dropping in as they fix them (a Durable Object holding WebSockets). Only single letters ever travel or get stored, so nothing in it can be rude or private.
 - **Postcards for the next lost visitor:** a guestbook that is filtered, rate-limited and reviewed before a postcard goes public.
 - **Your stamp album:** stamps for your first letter, each kind of delivery, becoming a regular on your third visit, and one rare stamp.
 - **A secret for the curious:** the night staff's knock (the footer gives it away).
@@ -39,6 +39,7 @@ Around the counter:
 | `src/edge.js` | **Fills the counter on the edge.** `HTMLRewriter` runs the same guesser as the browser and streams the answer into the 404 page: the *Looking for X?* link, the address and the title arrive in the first byte, even with JavaScript off. `request.cf` postmarks the envelope with your city and the Cloudflare data centre that sorted it (*Postmarked Vadodara · sorted at the Mumbai office (BOM)*). |
 | `src/api.js` | `GET/POST /api/jar` and `/api/notes` on **D1**. Same-origin only, rate-limited, size-capped, validated by the same rules the browser uses (`public/assets/js/sanitize.js`). Postcards are public only after review. |
 | `public/404.html` | The post office. Semantic HTML first: the sign, the ways out and a full list of pages work with JavaScript off. The scene and Mothball are inline SVG drawn for this entry. |
+| `src/live.js` | **The live counter**: one Durable Object holding every open WebSocket (hibernation API, so an idle counter costs nothing). It broadcasts how many visitors are here and the single letters that pass validation in `POST /api/jar`. Visitors only listen. |
 | `public/assets/js/guesser.js` | Pure function: normalises the address, scores every real page (OSA Damerau–Levenshtein, aliases in three languages, token overlap) and returns *found / maybe / none / bot*, an explanation and the **edit script** that becomes the letter tiles. It can only ever suggest pages from the ledger. |
 | `public/data/ledger.json` | The 28 real pages. `scripts/build-pages.mjs` turns it into the pages, the sitemap, the search page and the no-JS list inside the 404. |
 | `public/sw.js` | Network first (a 404 stays a 404 online); offline, unknown addresses get the cached 404 with status 404. |

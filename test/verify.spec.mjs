@@ -257,3 +257,18 @@ test('share cards use absolute image URLs', async ({ request }) => {
     expect(html, p).toMatch(/property="og:image" content="https?:\/\/[^"]+\/assets\/img\/og\.png"/);
   }
 });
+
+test('live counter: two visitors see each other, and a fixed letter drops into the other jar', async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const b = await (await browser.newContext()).newPage();
+  await a.goto('/qwzx-plok');
+  await b.goto('/prcing');
+  await expect(a.locator('#jar-live')).toBeVisible({ timeout: 8000 });
+  await b.click('#bell');
+  await b.locator('.tile').first().click({ force: true });
+  await expect(a.locator('#jar-line')).toContainText('someone somewhere dropped', { timeout: 8000 });
+  await expect(b.locator('#jar-line')).toContainText('Your');
+  await b.context().close();
+  await expect(a.locator('#jar-live')).toBeHidden({ timeout: 8000 });
+  await a.context().close();
+});
