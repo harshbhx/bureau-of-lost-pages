@@ -6,6 +6,8 @@
 import { handleApi } from './api.js';
 import { fillCounter, absoluteCard } from './edge.js';
 
+export { LiveCounter } from './live.js';
+
 const isHtml = (res) => (res.headers.get('content-type') || '').includes('text/html');
 
 export default {

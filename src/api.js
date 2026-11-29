@@ -63,7 +63,7 @@ async function getJar(env) {
   return { night: today, total: totals?.total || 0, allTime: totals?.allTime || 0, top: top.results || [] };
 }
 
-async function postJar(request, env) {
+async function postJar(request, env, ctx) {
   const body = await readBody(request);
   const edits = cleanEdits(body && body.edits);
   if (!edits.length) return json({ error: 'nothing to add' }, 422);
@@ -73,6 +73,12 @@ async function postJar(request, env) {
      ON CONFLICT (night, ch, kind) DO UPDATE SET count = count + 1`,
   );
   await env.DB.batch(edits.map((e) => stmt.bind(today, e.ch, e.kind)));
+  // Pass the letters on to everyone at the counter right now (the sender ignores its own id).
+  if (env.LIVE) {
+    const from = typeof body.from === 'string' && /^[a-z0-9]{6,16}$/.test(body.from) ? body.from : '';
+    const stub = env.LIVE.get(env.LIVE.idFromName('counter'));
+    ctx?.waitUntil(stub.broadcast(edits, from).catch(() => {}));
+  }
   const jar = await getJar(env);
   return json({ total: jar.total }, 201);
 }
@@ -104,10 +110,17 @@ async function postNote(request, env) {
   return note.ok ? json({ ok: true, review: reviewMode(env) }, 201) : json({ filtered: true, reason: note.reason }, 422);
 }
 
-export async function handleApi(request, env) {
+export async function handleApi(request, env, ctx) {
   const { pathname } = new URL(request.url);
   const method = request.method;
   try {
+    if (pathname === '/api/live') {
+      // WebSocket to the live counter. Browsers always send Origin on a WebSocket handshake.
+      if (request.headers.get('upgrade') !== 'websocket') return json({ error: 'expected a websocket' }, 426);
+      if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+      if (!env.LIVE) return json({ error: 'the live counter is closed' }, 503);
+      return env.LIVE.get(env.LIVE.idFromName('counter')).fetch(request);
+    }
     if (pathname === '/api/jar' || pathname === '/api/notes') {
       if (!env.DB) return json({ error: 'storage unavailable' }, 503);
       if (method === 'GET' || method === 'HEAD') {
@@ -119,7 +132,7 @@ export async function handleApi(request, env) {
         if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'too large' }, 413);
         if (env.SHELF_READONLY === 'true') return json({ readonly: true }, 503);
         if (await limited(request, env)) return json({ error: 'slow down' }, 429);
-        return pathname === '/api/jar' ? postJar(request, env) : postNote(request, env);
+        return pathname === '/api/jar' ? postJar(request, env, ctx) : postNote(request, env);
       }
       return json({ error: 'method not allowed' }, 405, { allow: 'GET, HEAD, POST' });
     }
