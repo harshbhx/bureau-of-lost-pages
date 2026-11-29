@@ -116,6 +116,20 @@ const swap = (name, content) => {
   if (!re.test(html)) throw new Error(`marker ${name} missing in 404.html`);
   html = html.replace(re, `$1\n${content}\n$2`);
 };
+// Preload every module main.js needs, so the browser fetches them in one round trip instead of
+// discovering them import by import.
+{
+  const seen = new Set();
+  const walk = async (name) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const src = await readFile(join(pub, 'assets/js', name), 'utf8');
+    for (const m of src.matchAll(/from '\.\/([\w-]+\.js)'/g)) await walk(m[1]);
+  };
+  await walk('main.js');
+  seen.delete('main.js');
+  swap('MODULES', [...seen].sort().map((n) => `  <link rel="modulepreload" href="/assets/js/${n}">`).join('\n'));
+}
 swap('LEDGER-LIST', `    <h2>Every page we have</h2>\n    ${list(ledger.pages)}`);
 swap('LEDGER-JSON', `  <script type="application/json" id="ledger-data">${JSON.stringify(ledger).replace(/</g, '\\u003c')}</script>`);
 await writeFile(f404, html);
