@@ -215,3 +215,25 @@ test('a rude postcard never leaves the browser', async ({ page }) => {
   await expect(page.locator('#pc-status')).toContainText('Kind words only');
   expect(posted).toBe(0);
 });
+
+test('the page you are forwarded to says it was delivered, once', async ({ page }) => {
+  await page.goto('/prcing');
+  await walk(page);
+  await page.click('#note a.btn');
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page.locator('.delivered')).toContainText('/prcing');
+  await page.reload();
+  await expect(page.locator('.delivered')).toHaveCount(0);
+});
+
+for (const path of ['/', '/pricing', '/sitemap', '/search?q=moth']) {
+  test(`real page ${path} passes axe and has no sideways scroll at 320 px`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const errors = watchErrors(page);
+    await page.goto(path);
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(axe.violations.map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+    expect(await sideScroll(page)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
