@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
-  <title>Front counter — Bureau of Lost Pages</title>
+  <title>Bureau of Lost Pages — a 404 you will want to get lost on</title>
   <meta name="description" content="A pocket post office for links that went astray. Type an address that doesn't exist and Mothball, the postal moth, will forward your letter.">
   <meta name="theme-color" content="#fff3c4">
   <meta property="og:type" content="website">
@@ -22,6 +22,7 @@
   <link rel="preload" href="/assets/fonts/patrick-hand-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/landing.css">
   <script type="module" src="/assets/js/site.js"></script>
 </head>
 <body>
@@ -31,20 +32,80 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
 
-  <main id="main" class="wrap page">
-    <section class="hero" aria-labelledby="hero-title">
+  <main id="main" class="landing">
+    <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero__text">
-        <p class="page__kicker">A pocket post office for links that went astray</p>
-        <h1 id="hero-title">The front counter</h1>
-        <p class="page__blurb">When someone types an address that doesn't exist, the letter comes back to us. Mothball, our postal moth, reads the address with you, finds the letter that fell out, and forwards it to the page that moved.</p>
-        <p><a class="btn btn--ink" href="/prcing">Send a letter to the wrong address</a></p>
+        <p class="pill pill--live"><span class="dot" aria-hidden="true"></span> Live now · haX.baby 404 Hackathon · Cute world</p>
+        <h1 id="hero-title">A <span class="mark">404</span> you'll want to <em>get lost</em> on.</h1>
+        <p class="page__blurb">Every broken link comes back to a tiny post office. Mothball, a very small postal moth, reads the pencilled address with you, finds the letter that fell out, and forwards you to the page that moved.</p>
+        <p class="cta">
+          <a class="btn btn--ink btn--big" href="/prcing">Send a letter to the wrong address</a>
+          <a class="btn btn--big" href="#watch">Watch it first</a>
+        </p>
+        <ul class="chips" aria-label="At a glance">
+          <li>Real HTTP 404</li><li>No trackers</li><li>3 languages</li><li>Works offline</li><li>Zero frameworks</li>
+        </ul>
       </div>
-      <img class="hero__art" src="/assets/img/counter.svg" width="400" height="300" alt="Mothball, a small postal moth in a red cap, behind the post office counter">
+      <div class="hero__stage">
+        <img class="hero__art" src="/assets/img/counter.svg" width="400" height="300" alt="Mothball, a small postal moth in a red cap, behind the post office counter">
+        <span class="float float--a" aria-hidden="true">/prcing</span>
+        <span class="float float--b" aria-hidden="true">/abuot</span>
+        <span class="float float--c" aria-hidden="true">/contactt</span>
+      </div>
     </section>
 
-    <section aria-labelledby="try-title">
+    <section class="band" aria-label="By the numbers">
+      <ul class="wrap stats">
+        <li><b>28</b><span>real pages to be forwarded to</span></li>
+        <li><b>404</b><span>honest status on every unknown path</span></li>
+        <li><b>3</b><span>languages: English, हिन्दी, Español</span></li>
+        <li><b>157</b><span>automated checks, unit and browser</span></li>
+        <li><b>0</b><span>trackers, cookies or request logs</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap block" id="watch" aria-labelledby="watch-title">
+      <h2 id="watch-title">Watch it happen</h2>
+      <p class="lead">Ten seconds, four taps. This is the whole game.</p>
+      <figure class="screen">
+        <div class="screen__bar" aria-hidden="true"><i></i><i></i><i></i><span>bureau-of-lost-pages.workers.dev/prcing</span></div>
+        <img src="/assets/img/demo.gif" width="1519" height="784" loading="lazy" decoding="async" alt="Typing /prcing: ring the bell, put the missing i back, lift the flap, deliver. The page lands on Postage rates.">
+      </figure>
+      <ol class="flow">
+        <li><b>Ring the bell</b><span>Mothball reads your address out loud.</span></li>
+        <li><b>Fix the letter</b><span>The missing i waits in a dashed slot.</span></li>
+        <li><b>Lift the flap</b><span>The page left you a note.</span></li>
+        <li><b>Get delivered</b><span>You land where you meant to go.</span></li>
+      </ol>
+    </section>
+
+    <section class="wrap block" aria-labelledby="idea-title">
+      <h2 id="idea-title">The idea</h2>
+      <div class="split">
+        <p class="lead">Most broken links aren't mysteries. A letter fell out (<code>/prcing</code>), two swapped (<code>/abuot</code>), a key was pressed twice (<code>/contactt</code>).</p>
+        <p>So in our post office <strong>the URL is the address on an envelope</strong>, and fixing it is the game. The sign still says, in plain words, what happened, and Home, Back, search and every page are visible before you touch a thing. Someone who skips all the fun still knows where to go.</p>
+      </div>
+    </section>
+
+    <section class="wrap block" aria-labelledby="built-title">
+      <h2 id="built-title">What we built</h2>
+      <p class="lead">One 404 page, with a whole post office behind it.</p>
+      <ul class="cards">
+        <li class="card"><h3>Mothball and the guesser</h3><p>Plain, deterministic code scores every real page, in three languages, and can only ever suggest pages that exist. No AI at runtime.</p><a href="/about/mothball">Meet Mothball</a></li>
+        <li class="card"><h3>Letter tiles</h3><p>The missing letter waits in a dashed slot, the extra one wiggles, swapped letters glow. Tap them, or fix it all at once.</p><a href="/prcing">Try one</a></li>
+        <li class="card"><h3>Your typo, as a stamp</h3><p>Every lost address becomes its own commemorative postage stamp. Keep it as a picture or share it.</p><a href="/stamps">The stamp album</a></li>
+        <li class="card"><h3>The address bar fixes itself</h3><p>As you put letters back, the browser's real address bar changes letter by letter, and the tab gets a green tick.</p><a href="/contactt">Watch the bar</a></li>
+        <li class="card"><h3>The sorting wall</h3><p>When someone anywhere lands on a missing page, an envelope drops into a pigeonhole behind Mothball. Live, for everyone at the counter.</p><a href="/engine-room">See the machine</a></li>
+        <li class="card"><h3>The Dead Letter Office</h3><p>Near misses hang in a museum with exhibit numbers and curator's notes. Yours might be next.</p><a href="/dead-letters">Visit the museum</a></li>
+        <li class="card"><h3>Postcards for the next lost visitor</h3><p>A guestbook that is filtered, rate-limited and reviewed before anything goes public.</p><a href="/postcards">Read the wall</a></li>
+        <li class="card"><h3>Sound, voice and a mute</h3><p>Every sound is synthesised, no files. Mothball can read aloud with the browser's own voice. Both switch off in one tap.</p><a href="/prcing">Ring the bell</a></li>
+        <li class="card"><h3>A letter you can post</h3><p>Print the page and it turns into an actual letter. It also works offline, and a cached 404 still answers with a 404.</p><a href="/forwarding">How forwarding works</a></li>
+      </ul>
+    </section>
+
+    <section class="wrap block" aria-labelledby="try-title">
       <h2 id="try-title">Letters that will come back</h2>
-      <p>Each of these addresses is wrong in a different way. Open one and ring the bell.</p>
+      <p class="lead">Each address is wrong in a different way. Open one and ring the bell.</p>
       <ul class="letters">
         <li><a class="mini-letter" href="/prcing"><span class="mini-letter__to">/prcing</span><span class="mini-letter__why">a letter fell out</span></a></li>
         <li><a class="mini-letter" href="/abuot"><span class="mini-letter__to">/abuot</span><span class="mini-letter__why">two letters swapped</span></a></li>
@@ -57,28 +118,56 @@
       </ul>
     </section>
 
-    <section aria-labelledby="how-title">
-      <h2 id="how-title">How forwarding works</h2>
-      <ol class="steps">
-        <li><strong>Ring the bell.</strong> Mothball reads the pencilled address on your returned letter.</li>
-        <li><strong>Fix the address.</strong> Put the dropped letter back, pluck out the extra one, or swap two.</li>
-        <li><strong>Lift the flap.</strong> He stamps it FORWARDED, and the page that moved has left you a note.</li>
-      </ol>
-      <p><a href="/forwarding">More about forwarding</a> · <a href="/sitemap">Every page we have</a> · <a href="/postcards">Postcards from the lost</a></p>
+    <section class="wrap block" aria-labelledby="stack-title">
+      <h2 id="stack-title">Under the counter</h2>
+      <p class="lead">All on Cloudflare. No framework, no build step for the site: vanilla HTML, CSS and ES modules.</p>
+      <ul class="stack">
+        <li><b>Workers + static assets</b><span>sort every request, and answer unknown paths with a real 404</span></li>
+        <li><b>HTMLRewriter</b><span>writes the guess and your city's postmark into the page as it streams</span></li>
+        <li><b>Durable Objects</b><span>the live counter, over hibernating WebSockets</span></li>
+        <li><b>D1</b><span>the Dead Letter Jar, the museum and the postcards</span></li>
+        <li><b>Rate Limiting</b><span>ten letters a minute, with a key that changes every night</span></li>
+        <li><b>Cron Triggers</b><span>a night cleaner at 00:17 UTC</span></li>
+        <li><b>Speculation Rules</b><span>your page starts loading before you click</span></li>
+        <li><b>Service worker</b><span>the counter opens offline</span></li>
+      </ul>
+      <p><a class="btn" href="/engine-room">Open the engine room, with live numbers</a></p>
     </section>
 
-    <section aria-labelledby="world-title">
-      <h2 id="world-title">A post office for the whole world</h2>
-      <ol class="steps">
-        <li><strong>The sorting wall.</strong> Whenever someone, anywhere, lands on a missing page here, a little envelope drops into a pigeonhole behind Mothball, for everyone at the counter to see.</li>
-        <li><strong>The Dead Letter Office.</strong> Near misses hang in <a href="/dead-letters">a museum</a>, each with an exhibit number and a curator's note. Yours might be next.</li>
-        <li><strong>The engine room.</strong> <a href="/engine-room">Every machine behind the counter</a>, each one showing what it is doing for you right now.</li>
-      </ol>
+    <section class="wrap block" aria-labelledby="kind-title">
+      <h2 id="kind-title">Kind to everyone</h2>
+      <ul class="cards cards--tight">
+        <li class="card"><h3>Accessible</h3><p>Every step works by keyboard, Mothball's lines go to one polite live region, and reduced motion keeps every step. axe finds zero violations in 15 states.</p><a href="/accessibility">Accessibility</a></li>
+        <li class="card"><h3>Private</h3><p>No analytics, cookies or request logs. The address you typed is read once to make a suggestion, never stored. Only single letters ever reach the jar.</p><a href="/privacy">Privacy</a></li>
+        <li class="card"><h3>Hostile-input tested</h3><p>We attacked our own page with markup in paths, broken storage, a lying API, oversized and cross-site posts, and 320px with no JavaScript. The fixes have tests.</p><a href="https://github.com/harshbhx/bureau-of-lost-pages#we-tried-to-break-it">What we found</a></li>
+      </ul>
+    </section>
+
+    <section class="wrap block" aria-labelledby="links-title">
+      <h2 id="links-title">Everything, in one place</h2>
+      <ul class="linkgrid">
+        <li><a href="https://github.com/harshbhx/bureau-of-lost-pages"><b>Source code</b><span>github.com/harshbhx/bureau-of-lost-pages</span></a></li>
+        <li><a href="https://github.com/harshbhx/bureau-of-lost-pages#readme"><b>README</b><span>the story, the architecture, how to run it</span></a></li>
+        <li><a href="https://hax.baby/hack404"><b>The brief</b><span>haX.baby 404 Hackathon</span></a></li>
+        <li><a href="/engine-room"><b>Engine room</b><span>every machine, live</span></a></li>
+        <li><a href="/sitemap"><b>Every page</b><span>the whole building, floor by floor</span></a></li>
+        <li><a href="/search"><b>Search</b><span>find a page by what it's about</span></a></li>
+        <li><a href="/dead-letters"><b>Dead Letter Office</b><span>tonight's near misses</span></a></li>
+        <li><a href="/press"><b>Press</b><span>for the curious</span></a></li>
+      </ul>
+    </section>
+
+    <section class="outro" aria-labelledby="outro-title">
+      <div class="wrap outro__inner">
+        <h2 id="outro-title">Lost something? Ring the bell.</h2>
+        <p>Every unknown address gets a real <b>HTTP 404</b>. Mothball is just very polite about it.</p>
+        <p><a class="btn btn--ink btn--big" href="/prcing">Open the post office</a></p>
+      </div>
     </section>
   </main>
 
   <footer class="wrap page-footer">
-    <p>Bureau of Lost Pages · made for the haX.baby 404 Hackathon by Harsh Bhanushali.</p>
+    <p>Bureau of Lost Pages · made for the haX.baby 404 Hackathon by Harsh Bhanushali · <a href="/sitemap">Every page</a> · <a href="https://github.com/harshbhx/bureau-of-lost-pages">Source</a> · <a href="/privacy">Privacy</a> · Built with help from Claude Code.</p>
   </footer>
 </body>
 </html>
