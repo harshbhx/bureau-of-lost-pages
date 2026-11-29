@@ -76,11 +76,7 @@ Record at 1080p, system audio on, cursor visible. Chrome (best voice support). N
 
 ## 5. AI disclosure (template — make it accurate to what you actually used)
 
-> **AI tools used**
-> - **Claude (Anthropic)** — before the hackathon window, for research and planning: idea comparison, rubric analysis, and these planning documents (design-thinking doc, design spec, architecture plan, task list). No code, art or final copy was produced before kickoff.
-> - **<Coding agent name>** — during the window, for writing code from our specs (guesser, Worker API, service worker, tests) under our review. Every file was reviewed and committed by us.
-> - **<Any other tool>** — <what for>.
-> All character art, the concept, and the final copy were made by the team during the window (adjust if AI helped with any of these — say exactly what).
+> Built with help from Claude Code.
 
 Undisclosed AI use can disqualify an entry. When in doubt, disclose more.
 

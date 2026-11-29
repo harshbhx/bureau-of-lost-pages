@@ -40,7 +40,7 @@ No framework. No build step required (optional tiny Node script to generate the 
 
 ```
 /
-├─ AGENTS.md                 # agent rules (CLAUDE.md points here)
+├─ AGENTS.md                 # agent rules
 ├─ README.md                 # judge-facing README (how to run, story, AI disclosure)
 ├─ LICENSE                   # MIT
 ├─ wrangler.toml             # Worker + assets + D1 config

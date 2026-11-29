@@ -151,10 +151,10 @@ Apply to bell, tiles, stamp and jar only. Everything has a reduced-motion versio
 
 ## 6. New agent accelerators (install **before kickoff**: this is tool setup, not entry work)
 
-| Tool | What it does for us | Install (Claude Code) |
+| Tool | What it does for us | Install |
 |---|---|---|
 | **Modern Web Guidance** (Chrome team; also supported by Microsoft Edge) | Skills with 100+ expert-checked guides plus browser-support data, so the agent writes modern code with fallbacks instead of 2015 patterns. Google reports agent accuracy rising from about 50–57 % to 78–88 % with it | `/plugin marketplace add GoogleChrome/modern-web-guidance` → `/plugin install modern-web-guidance@googlechrome` → `/reload-plugins` (or `npx modern-web-guidance@latest install`) |
-| **Chrome DevTools MCP** ("DevTools for agents") | The agent opens Chrome, takes screenshots, reads console errors, inspects network (our 404 status!), runs performance traces and Lighthouse | `claude mcp add chrome-devtools npx chrome-devtools-mcp@latest` |
+| **Chrome DevTools MCP** ("DevTools for agents") | The agent opens Chrome, takes screenshots, reads console errors, inspects network (our 404 status!), runs performance traces and Lighthouse | add the MCP server `npx chrome-devtools-mcp@latest` |
 | Cloudflare skills | Workers/D1/assets guidance | `npx wrangler whoami --install-skills` (already in 00-RUNBOOK 0.3) |
 
 Useful guide IDs to pull in-window with `npx modern-web-guidance@latest retrieve "<id>"` (search first if an ID has changed): `animate-to-from-top-layer` (ticket/dialog entry), `interactive-content-reveal` (torch radius), `dynamic-sibling-animations` (stagger).

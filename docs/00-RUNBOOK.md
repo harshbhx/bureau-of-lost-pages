@@ -48,8 +48,8 @@ Tick these off in order.
 - [ ] Browser extensions: axe DevTools (accessibility), a contrast checker
 - [ ] `npm install` then `npx playwright install chromium` (test browser for screenshots)
 - [ ] Install Cloudflare skills for your coding agent: `npx wrangler whoami --install-skills` (see https://developers.cloudflare.com/agent-setup/)
-- [ ] Install Modern Web Guidance for the agent: in Claude Code `/plugin marketplace add GoogleChrome/modern-web-guidance` → `/plugin install modern-web-guidance@googlechrome` → `/reload-plugins` (or `npx modern-web-guidance@latest install`)
-- [ ] Add Chrome DevTools MCP so the agent can see the page, console and network: `claude mcp add chrome-devtools npx chrome-devtools-mcp@latest`
+- [ ] Install Modern Web Guidance for the agent: in your coding agent `/plugin marketplace add GoogleChrome/modern-web-guidance` → `/plugin install modern-web-guidance@googlechrome` → `/reload-plugins` (or `npx modern-web-guidance@latest install`)
+- [ ] Add Chrome DevTools MCP so the agent can see the page, console and network: add the MCP server `npx chrome-devtools-mcp@latest` to your coding agent
 - [ ] Bookmark the ZzFX Sound Designer and the linear() easing generator (18-TOOLKIT §8). Design the actual sounds and curves **after** kickoff
 
 ### 0.4 Cloudflare dry run (tooling test only, then delete)
@@ -61,7 +61,7 @@ Tick these off in order.
 - [x] Create the D1 database: `wrangler d1 create bolp-shelf` and note the `database_id` (done 28 Nov; id in `wrangler.toml`; **don't delete it with the scratch Worker**)
 
 ### 0.5 Repo (setup and planning only, committed **before** kickoff)
-The repo folder is prepared: docs, AGENTS.md/CLAUDE.md, tools (preflight, create-issues, check-404), `package.json` scripts, `wrangler.toml`, `.gitignore`, `.editorconfig`, `.nvmrc`, LICENSE, PR/issue templates and empty folders. It contains **no entry code, design or copy**.
+The repo folder is prepared: docs, AGENTS.md, tools (preflight, create-issues, check-404), `package.json` scripts, `wrangler.toml`, `.gitignore`, `.editorconfig`, `.nvmrc`, LICENSE, PR/issue templates and empty folders. It contains **no entry code, design or copy**.
 - [ ] `npm install` (installs wrangler locally); put the real D1 `database_id` into `wrangler.toml`
 - [x] Create the public GitHub repo `bureau-of-lost-pages` (empty, no README) — done 28 Nov
 - [ ] Commit the setup **now, before kickoff**, in logical commits (e.g. `chore: repo setup and tooling`, `docs: add planning pack`, `docs(agents): add agent rules`) and push. Setup before kickoff is allowed; honest timestamps protect you
