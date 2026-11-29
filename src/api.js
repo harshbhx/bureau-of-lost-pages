@@ -18,11 +18,13 @@ export function json(body, status = 200, extra = {}) {
 const night = (d = new Date()) => d.toISOString().slice(0, 10);
 const LANGS = new Set(['en', 'hi', 'es']);
 
+const MAX_BODY = 2000;
+
 async function readBody(request) {
   const type = request.headers.get('content-type') || '';
   if (!type.includes('application/json')) return null;
   const text = await request.text();
-  if (text.length > 2000) return null;
+  if (text.length > MAX_BODY) return null;
   try {
     return JSON.parse(text);
   } catch {
@@ -40,10 +42,12 @@ async function limited(request, env) {
   return !success;
 }
 
+/** Browsers always send Origin on a POST. Requiring our own origin keeps other sites and lazy scripts out. */
 function sameOrigin(request) {
-  const origin = request.headers.get('origin');
-  return !origin || origin === new URL(request.url).origin;
+  return request.headers.get('origin') === new URL(request.url).origin;
 }
+
+const reviewMode = (env) => env.NOTES_MODE !== 'open';
 
 async function getJar(env) {
   const today = night();
@@ -74,24 +78,30 @@ async function postJar(request, env) {
 }
 
 async function getNotes(env) {
+  // In review mode only approved postcards are public. Authors see their own from their own browser.
   const rows = await env.DB.prepare(
-    `SELECT id, text, lang, created FROM notes WHERE hidden = 0 ORDER BY created DESC LIMIT 12`,
-  ).all();
-  return { notes: rows.results || [] };
+    `SELECT id, text, lang, created FROM notes WHERE hidden = 0 AND (approved = 1 OR ?1 = 0) ORDER BY created DESC LIMIT 12`,
+  ).bind(reviewMode(env) ? 1 : 0).all();
+  return { notes: rows.results || [], review: reviewMode(env) };
 }
 
 async function postNote(request, env) {
   const body = await readBody(request);
   const lang = body && LANGS.has(body.lang) ? body.lang : 'en';
-  const note = cleanNote(body && body.text);
+  const note = cleanNote(body && typeof body.text === 'string' ? body.text : '');
   if (!note.text) return json({ error: 'empty' }, 422);
-  const hidden = note.ok ? 0 : 1;
-  if (note.reason !== 'long') {
-    await env.DB.prepare(`INSERT INTO notes (text, lang, created, hidden) VALUES (?1, ?2, ?3, ?4)`)
-      .bind(note.text.slice(0, 80), lang, Date.now(), hidden)
-      .run();
+  if (note.reason === 'long') return json({ filtered: true, reason: 'long' }, 422);
+  const text = note.text.slice(0, 80);
+  // The same words twice in a row are one postcard, not two.
+  const twin = await env.DB.prepare(`SELECT id FROM notes WHERE text = ?1 AND created > ?2 LIMIT 1`).bind(text, Date.now() - 864e5).first();
+  if (!twin) {
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO notes (text, lang, created, hidden, approved) VALUES (?1, ?2, ?3, ?4, 0)`).bind(text, lang, Date.now(), note.ok ? 0 : 1),
+      // Keep the table small whatever happens: only the newest 2,000 rows survive.
+      env.DB.prepare(`DELETE FROM notes WHERE id <= (SELECT MAX(id) FROM notes) - 2000`),
+    ]);
   }
-  return note.ok ? json({ ok: true }, 201) : json({ filtered: true, reason: note.reason }, 422);
+  return note.ok ? json({ ok: true, review: reviewMode(env) }, 201) : json({ filtered: true, reason: note.reason }, 422);
 }
 
 export async function handleApi(request, env) {
@@ -100,17 +110,18 @@ export async function handleApi(request, env) {
   try {
     if (pathname === '/api/jar' || pathname === '/api/notes') {
       if (!env.DB) return json({ error: 'storage unavailable' }, 503);
-      if (method === 'GET') {
+      if (method === 'GET' || method === 'HEAD') {
         const data = pathname === '/api/jar' ? await getJar(env) : await getNotes(env);
         return json(data, 200, { 'cache-control': 'public, max-age=10' });
       }
       if (method === 'POST') {
         if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+        if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'too large' }, 413);
         if (env.SHELF_READONLY === 'true') return json({ readonly: true }, 503);
         if (await limited(request, env)) return json({ error: 'slow down' }, 429);
         return pathname === '/api/jar' ? postJar(request, env) : postNote(request, env);
       }
-      return json({ error: 'method not allowed' }, 405, { allow: 'GET, POST' });
+      return json({ error: 'method not allowed' }, 405, { allow: 'GET, HEAD, POST' });
     }
     return json({ error: 'not found' }, 404);
   } catch {

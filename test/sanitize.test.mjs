@@ -25,12 +25,25 @@ test('notes: kind short notes pass, links and long notes do not', () => {
   assert.equal(cleanNote('call 98765432101').reason, 'link');
 });
 
-test('notes: blocked words in three languages, without false alarms on longer words', () => {
-  assert.equal(cleanNote('this is shit').reason, 'word');
-  assert.equal(cleanNote('S H I T').ok, true); // spaced single letters are not words; acceptable
-  assert.equal(cleanNote('पूरा चूतिया').reason, 'word');
-  assert.equal(cleanNote('qué mierda').reason, 'word');
-  assert.ok(cleanNote('great skills, Essex sends love').ok);
+test('notes: blocked words in three languages, however they are dressed up', () => {
+  for (const bad of ['this is shit', 'sh1t happens', 'f.u.c.k this', 'fuuuuck', 'fu ck', 'S H I T', 'k y s', 'i hate you all', 'n1gger', 'niggger',
+    'p0rn', 'पूरा चूतिया', 'qué mierda', 'eres una puta', 'you are stupid']) {
+    assert.equal(cleanNote(bad).reason, 'word', bad);
+  }
+});
+
+test('notes: ordinary words that merely contain a blocked one are fine', () => {
+  for (const ok of ['great skills, Essex sends love', 'classic assassin bass', 'grapes and drapes', 'my therapist says hi', 'Nigeria says hello',
+    'la computadora y la disputa', 'a grandiose torpedo', 'Dickens wrote letters', 'hello from the shell station', 'analysis class',
+    'Try the stamp album!', 'मॉथबॉल बहुत प्यारा है', '¡Mothball es un encanto!', 'I got lost 3 times today 😀']) {
+    assert.ok(cleanNote(ok).ok, `${ok} → ${cleanNote(ok).reason}`);
+  }
+});
+
+test('notes: links in disguise and markup are refused', () => {
+  for (const bad of ['go to evil dot com now', 'evil[.]com', '<script>alert(1)</script> hi', 'bit.ly/x', 'telegram @spammer99', 'whatsapp 9876543210']) {
+    assert.equal(cleanNote(bad).reason, 'link', bad);
+  }
 });
 
 test('notes: control and bidi characters are removed', () => {

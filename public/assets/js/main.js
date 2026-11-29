@@ -127,7 +127,7 @@ async function boot() {
 
   // Shared layer: loads in the background and never blocks the counter.
   const jar = createJar({ t, lang, reducedMotion });
-  const postcards = createPostcards({ t, lang });
+  const postcards = createPostcards({ t, lang, memory });
   jar.load();
   postcards.load();
   document.addEventListener('bolp:ring', () => postcards.unlock(), { once: true });

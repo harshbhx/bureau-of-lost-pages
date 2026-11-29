@@ -444,7 +444,9 @@
 }
 .postcard p { margin: 0 0 0.3rem; overflow-wrap: anywhere; }
 .postcard small { color: var(--pencil-soft); font-size: 0.85rem; }
-.postcard--empty { font-family: var(--font-body); font-size: 1rem; color: var(--pencil-soft); }
+.postcard--mine { border-style: dashed; border-color: var(--ink); }
+.postcard--mine small { color: #8f0f25; }
+.postcard--house { background: var(--paper); }
 .postcard.is-new { animation: pin 0.5s var(--ease-spring); }
 @keyframes pin { 0% { transform: translateY(-24px) rotate(-8deg); opacity: 0; } 100% { transform: rotate(var(--r, 0deg)); opacity: 1; } }
 .postcards__form label { display: block; font-weight: 700; margin-bottom: 0.35rem; }

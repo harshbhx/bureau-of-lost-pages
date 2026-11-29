@@ -30,6 +30,9 @@ namespace_id = "1404"
 
 [vars]
 SHELF_READONLY = "false"
+# "review": a postcard is public only after approval (tools/postcards.sh). "open": clean notes go live at once.
+NOTES_MODE = "review"
 
+# Request logs are off on purpose: the address a visitor typed is nobody's business (README, Privacy).
 [observability]
-enabled = true
+enabled = false

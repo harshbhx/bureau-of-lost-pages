@@ -23,7 +23,7 @@ The brief asked for "a tiny postal worker with a letter addressed to a page that
 Around the counter:
 
 - **The Dead Letter Jar.** Every letter the internet dropped or added by mistake tonight, worldwide. Your fixed letter flies in. Only single letters are ever stored, so nothing in it can be rude or private.
-- **Postcards for the next lost visitor:** a filtered, rate-limited guestbook.
+- **Postcards for the next lost visitor:** a guestbook that is filtered, rate-limited and reviewed before a postcard goes public.
 - **Your stamp album:** stamps for your first letter, each kind of delivery, becoming a regular on your third visit, and one rare stamp.
 - **A secret for the curious:** the night staff's knock (the footer gives it away).
 - **Three languages:** English, हिन्दी, Español, switched in place.
@@ -35,7 +35,7 @@ Around the counter:
 | Part | What it does |
 |---|---|
 | `src/worker.js` | Cloudflare Worker. Every non-API path goes to `env.ASSETS.fetch(request)`, so `not_found_handling = "404-page"` answers unknown paths with `404.html` and **status 404**, for browsers and curl alike. `/404` and `/404.html` are rerouted so they're 404s too. |
-| `src/api.js` | `GET/POST /api/jar` and `/api/notes` on **D1**. Same-origin, rate-limited, validated by the same rules the browser uses (`public/assets/js/sanitize.js`). |
+| `src/api.js` | `GET/POST /api/jar` and `/api/notes` on **D1**. Same-origin only, rate-limited, size-capped, validated by the same rules the browser uses (`public/assets/js/sanitize.js`). Postcards are public only after review. |
 | `public/404.html` | The post office. Semantic HTML first: the sign, the ways out and a full list of pages work with JavaScript off. The scene and Mothball are inline SVG drawn for this entry. |
 | `public/assets/js/guesser.js` | Pure function: normalises the address, scores every real page (OSA Damerau–Levenshtein, aliases in three languages, token overlap) and returns *found / maybe / none / bot*, an explanation and the **edit script** that becomes the letter tiles. It can only ever suggest pages from the ledger. |
 | `public/data/ledger.json` | The 28 real pages. `scripts/build-pages.mjs` turns it into the pages, the sitemap, the search page and the no-JS list inside the 404. |
@@ -64,9 +64,23 @@ Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml`
 - axe: zero violations in 15 states at 360, 768 and 1440 px (`test/shots.spec.mjs`).
 - Lighthouse mobile on the 404 page: Performance 97, Accessibility 100, Best practices 96, SEO 100 (local, uncompressed).
 
-## Privacy
+## Privacy and safety
 
-No analytics, trackers or cookies. The address you typed never leaves your browser. The jar only receives single letters, and only after you fix your address. Postcards are short, filtered and shown as plain text. Your stamps, visits and settings stay in your own browser.
+- No analytics, trackers, cookies or request logs (Worker observability is switched off in `wrangler.toml`).
+- Like any web page, the address you typed is part of the request your browser makes. After that, **our code only uses it inside your browser** to work out the suggestion. It is never sent to our API and never stored.
+- The jar receives single letters only, and only after you fix your address.
+- Your stamps, visits, settings and your own postcards stay in your browser.
+- **Postcards are reviewed before everyone sees them.** A new postcard shows on your own board straight away; it becomes public only when approved. Links, markup and unkind words are refused before they are even sent (`public/assets/js/sanitize.js`, the same rules run again on the server). Until there are approved postcards, the board shows a few notes signed by Mothball.
+
+Moderating:
+
+```bash
+bash tools/postcards.sh pending          # what is waiting
+bash tools/postcards.sh approve 12 15    # make these public
+bash tools/postcards.sh hide 12          # take one down
+```
+
+`NOTES_MODE = "open"` in `wrangler.toml` publishes clean postcards at once; `SHELF_READONLY = "true"` freezes the jar and the postcards.
 
 ## Credits
 

@@ -5,7 +5,7 @@ import { api } from './api.js';
 import { cleanNote, NOTE_MAX } from './sanitize.js';
 import { cyrb53 } from './seed.js';
 
-export function createPostcards({ t, lang }) {
+export function createPostcards({ t, lang, memory }) {
   const list = document.getElementById('postcards');
   const form = document.getElementById('pc-form');
   const input = document.getElementById('pc-text');
@@ -17,27 +17,28 @@ export function createPostcards({ t, lang }) {
 
   function slip(n, isNew = false) {
     const li = document.createElement('li');
-    li.className = `postcard${isNew ? ' is-new' : ''}`;
+    li.className = `postcard${isNew ? ' is-new' : ''}${n.mine ? ' postcard--mine' : ''}${n.house ? ' postcard--house' : ''}`;
     li.style.setProperty('--r', `${(cyrb53(String(n.id ?? n.text)) % 7) - 3}deg`);
-    if (n.lang && n.lang !== 'en') li.lang = n.lang;
+    if (n.lang && n.lang !== lang()) li.lang = n.lang;
     const p = document.createElement('p');
     p.textContent = n.text;
     const from = document.createElement('small');
-    from.textContent = `— ${t('pc.from')}`;
+    from.textContent = n.mine ? t('pc.mine') : `— ${n.house ? t('pc.fromMothball') : t('pc.from')}`;
     li.append(p, from);
     return li;
   }
 
+  /** The visitor's own waiting postcards first, then everyone's, then Mothball's own notes so the board is never bare. */
+  function board() {
+    const pub = new Set(notes.map((n) => n.text));
+    const mine = memory.get().notes.filter((x) => !pub.has(x)).map((text) => ({ id: `mine:${text}`, text, mine: true }));
+    const house = ['pc.house1', 'pc.house2', 'pc.house3'].map((k) => ({ id: k, text: t(k), house: true, lang: lang() }));
+    const all = [...mine, ...notes];
+    return [...all, ...house.slice(0, Math.max(0, 3 - all.length))].slice(0, 6);
+  }
+
   function render() {
-    list.replaceChildren();
-    if (!notes.length) {
-      const li = document.createElement('li');
-      li.className = 'postcard postcard--empty';
-      li.textContent = t('pc.empty');
-      list.append(li);
-      return;
-    }
-    notes.slice(0, 6).forEach((n) => list.append(slip(n)));
+    list.replaceChildren(...board().map((n) => slip(n)));
   }
 
   async function load() {
@@ -74,12 +75,14 @@ export function createPostcards({ t, lang }) {
     const res = await api('/api/notes', { text: clean.text, lang: lang() });
     send.disabled = false;
     if (res.ok) {
-      notes.unshift({ id: Date.now(), text: clean.text, lang: lang() });
-      list.querySelector('.postcard--empty')?.remove();
-      list.prepend(slip(notes[0], true));
+      const review = !res.data || res.data.review !== false;
+      if (review) memory.addNote(clean.text);
+      else notes.unshift({ id: Date.now(), text: clean.text, lang: lang() });
+      render();
+      list.firstElementChild?.classList.add('is-new');
       input.value = '';
       showLeft();
-      status.textContent = t('pc.posted');
+      status.textContent = t(review ? 'pc.postedReview' : 'pc.posted');
     } else if (res.status === 422) status.textContent = t('pc.filtered');
     else if (res.status === 429) status.textContent = t('pc.slow');
     else if (res.status === 503 && res.data && res.data.readonly) status.textContent = t('pc.readonly');

@@ -3,11 +3,39 @@
 
 export const NOTE_MAX = 80;
 const LETTER_RE = /^[a-z0-9-]$/;
-const LINKISH_RE = /(https?:|www\.|\.(com|net|org|in|io|co|xyz|ru|cn|app|dev|link|ly)\b|@[a-z0-9_]{3,}|\b\d{7,}\b)/i;
-// A short, deliberately mild list; anything matching is stored hidden, never shown.
-const BLOCK = ['fuck', 'shit', 'bitch', 'bastard', 'cunt', 'dick', 'porn', 'sex', 'nude', 'kill', 'rape', 'nazi',
-  'chutiya', 'bhenchod', 'madarchod', 'gandu', 'randi', 'चूतिया', 'भेनचोद', 'मादरचोद', 'गांडू', 'रंडी',
-  'puta', 'mierda', 'pendejo', 'cabron', 'cabrón', 'joder', 'coño'];
+const LINKISH_RE = /(https?:|www\.|\.(com|net|org|in|io|co|xyz|ru|cn|app|dev|link|ly|me|gg|tv)\b|\b(dot|punto)\s*(com|net|org|in|io)\b|@[a-z0-9_]{3,}|\b\d{7,}\b|[<>{}\[\]\\|`])/i;
+
+// A moderation list, not a vocabulary: anything matching is stored hidden and never shown.
+// STRONG words are caught anywhere, even spelled f.u.c.k, sh1t or fuuuck. WHOLE words only match
+// as whole words, so "Essex", "grape" and "class" stay fine.
+const STRONG = ['fuck', 'shit', 'bitch', 'bastard', 'cunt', 'asshole', 'dickhead', 'porn', 'nazi', 'hitler', 'nigger', 'nigga',
+  'faggot', 'retard', 'whore', 'slut', 'killyourself', 'chutiya', 'bhenchod', 'behenchod', 'madarchod', 'bhosdike', 'gandu',
+  'चूतिया', 'भेनचोद', 'बहनचोद', 'मादरचोद', 'भोसड़ी', 'गांडू', 'रंडी', 'हरामी',
+  'mierda', 'pendejo', 'cabron', 'joder', 'maricon', 'gilipollas'];
+const WHOLE = ['sex', 'sexy', 'nude', 'nudes', 'kill', 'die', 'rape', 'rapist', 'pedo', 'kys', 'ass', 'dick', 'cock', 'pussy', 'fag',
+  'hate', 'stupid', 'idiot', 'dumb', 'ugly', 'loser', 'trash', 'suck', 'sucks', 'hell', 'damn', 'crap', 'randi', 'harami', 'kamina',
+  'kutte', 'saala', 'bakwas', 'puta', 'puto', 'zorra', 'verga', 'polla', 'cono', 'culo', 'idiota', 'estupido', 'tonto'];
+
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
+const foldText = (s) => String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const unleet = (s) => s.replace(/[013457@$!]/g, (c) => LEET[c]);
+const squeeze = (s) => s.replace(/(.)\1+/gu, '$1');
+const cap2 = (s) => s.replace(/(.)\1{2,}/gu, '$1$1');
+const STRONG_N = STRONG.map(foldText);
+const WHOLE_N = new Set(WHOLE.map(foldText));
+
+/** True when the text contains a blocked word, allowing for l33t, s.p.a.c.i.n.g and streeetching. */
+export function hasBlockedWord(text) {
+  const base = unleet(foldText(text));
+  const words = base.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (words.some((w) => WHOLE_N.has(w) || WHOLE_N.has(squeeze(w)))) return true;
+  // Single letters typed apart ("k y s") are joined and checked as one word too.
+  if (WHOLE_N.has(words.filter((w) => w.length === 1).join(''))) return true;
+  const joined = words.join('');
+  const two = cap2(joined); // "niggger" → "nigger"
+  const one = squeeze(joined); // "fuuuck" → "fuck"; only used for words without double letters ("Nigeria" stays fine)
+  return STRONG_N.some((w) => two.includes(w) || (squeeze(w) === w && one.includes(w)));
+}
 
 export function isLetter(ch) {
   return typeof ch === 'string' && LETTER_RE.test(ch);
@@ -34,11 +62,6 @@ export function cleanNote(raw) {
   if (!text) return { ok: false, text, reason: 'empty' };
   if ([...text].length > NOTE_MAX) return { ok: false, text, reason: 'long' };
   if (LINKISH_RE.test(text)) return { ok: false, text, reason: 'link' };
-  const fold = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-  const folded = fold(text);
-  const words = folded.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  const squashed = words.join('');
-  const hit = BLOCK.map(fold).some((w) => words.includes(w) || (w.length >= 5 && squashed.includes(w)));
-  if (hit) return { ok: false, text, reason: 'word' };
+  if (hasBlockedWord(text)) return { ok: false, text, reason: 'word' };
   return { ok: true, text, reason: '' };
 }
