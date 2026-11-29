@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "build-pages": "node scripts/build-pages.mjs",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "check-404": "bash tools/check-404.sh",
     "deploy": "wrangler deploy && bash tools/check-404.sh \"$SITE_URL\"",
     "preflight": "bash tools/preflight.sh",
