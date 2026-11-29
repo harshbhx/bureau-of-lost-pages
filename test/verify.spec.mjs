@@ -76,7 +76,9 @@ test('no-JS visitors still get the sign, ways out and every page', async ({ brow
   const res = await page.goto('/prcing');
   expect(res.status()).toBe(404);
   await expect(page.locator('h1')).toContainText('404');
-  await expect(page.locator('main a[href="/pricing"]')).toHaveCount(1);
+  // The edge fills the quick link, so even without JavaScript the right page is one tap away.
+  await expect(page.locator('#quick a[href="/pricing"]')).toBeVisible();
+  await expect(page).toHaveTitle(/\/prcing/);
   await ctx.close();
 });
 
@@ -237,3 +239,21 @@ for (const path of ['/', '/pricing', '/sitemap', '/search?q=moth']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('the edge fills the counter before any script runs, and keeps the 404', async ({ request }) => {
+  const res = await request.get('/prcing', { headers: { accept: 'text/html', 'sec-fetch-mode': 'navigate' } });
+  expect(res.status()).toBe(404);
+  expect(res.headers()['x-bolp-edge']).toBe('found');
+  const html = await res.text();
+  expect(html).toContain('<title>404 · /prcing');
+  expect(html).toMatch(/id="quick"><span>Looking for Postage rates\?<\/span> <a href="\/pricing">/);
+  const evil = await (await request.get('/%3Cimg%20src=x%20onerror=alert(1)%3E')).text();
+  expect(evil).not.toContain('<img src=x');
+});
+
+test('share cards use absolute image URLs', async ({ request }) => {
+  for (const p of ['/', '/pricing', '/prcing']) {
+    const html = await (await request.get(p)).text();
+    expect(html, p).toMatch(/property="og:image" content="https?:\/\/[^"]+\/assets\/img\/og\.png"/);
+  }
+});
