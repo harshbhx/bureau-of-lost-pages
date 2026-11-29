@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/about</code></p>
-    <h1>About the Bureau</h1>
-    <p class="page__blurb">A pocket post office for links that went astray, run by one very small moth.</p>
-    <p class="page__note" lang="hi">ब्यूरो के बारे में — भटके हुए लिंक का एक छोटा-सा डाकघर, जिसे एक नन्हा पतंगा चलाता है।</p>
-    <p class="page__note" lang="es">Sobre la Oficina — Una oficina de correos de bolsillo para enlaces extraviados, atendida por una polilla muy pequeña.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Second floor: the Bureau</a> <span aria-hidden="true">›</span> <span aria-current="page">About the Bureau</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/about</code></p>
+        <h1>About the Bureau</h1>
+        <p class="page__blurb">A pocket post office for links that went astray, run by one very small moth.</p>
+        <p class="cta"><a class="btn btn--ink" href="/aboutx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>ब्यूरो के बारे में</b><span>भटके हुए लिंक का एक छोटा-सा डाकघर, जिसे एक नन्हा पतंगा चलाता है।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Sobre la Oficina</b><span>Una oficina de correos de bolsillo para enlaces extraviados, atendida por una polilla muy pequeña.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/about/team"><b>The counter staff</b><span>One moth, one bell, one rubber stamp. We are a small team.</span></a></li>
       <li><a href="/about/mothball"><b>Meet Mothball</b><span>Postal moth, night shift and day shift. Likes lamps, dislikes typos.</span></a></li>

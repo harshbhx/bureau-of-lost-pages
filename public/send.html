@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/send</code></p>
-    <h1>Send a letter</h1>
-    <p class="page__blurb">Write the address carefully. Every letter counts, literally.</p>
-    <p class="page__note" lang="hi">चिट्ठी भेजें — पता ध्यान से लिखिए। हर अक्षर ज़रूरी है, सच में।</p>
-    <p class="page__note" lang="es">Enviar una carta — Escribe bien la dirección. Cada letra cuenta, literalmente.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Ground floor: the counter</a> <span aria-hidden="true">›</span> <span aria-current="page">Send a letter</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/send</code></p>
+        <h1>Send a letter</h1>
+        <p class="page__blurb">Write the address carefully. Every letter counts, literally.</p>
+        <p class="cta"><a class="btn btn--ink" href="/sendx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>चिट्ठी भेजें</b><span>पता ध्यान से लिखिए। हर अक्षर ज़रूरी है, सच में।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Enviar una carta</b><span>Escribe bien la dirección. Cada letra cuenta, literalmente.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/"><b>Front counter</b><span>Where every letter starts. Ring the bell if nobody&#39;s here.</span></a></li>
       <li><a href="/track"><b>Track a letter</b><span>Your letter is somewhere between here and the right page.</span></a></li>

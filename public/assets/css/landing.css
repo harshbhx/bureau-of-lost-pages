@@ -93,3 +93,22 @@
   .card:hover, .linkgrid a:hover, .floor .page-list li:hover { transform: none; }
 }
 @media print { .float, .band, .outro, .screen { display: none; } }
+
+/* Inner pages: breadcrumb, a header with the counter, and the translations as cards. */
+.crumbs { margin: 0 0 0.6rem; font: 0.9rem/1.4 var(--font-mono); color: var(--pencil-soft); }
+.crumbs a { color: var(--sky); }
+.crumbs [aria-current] { color: var(--pencil); }
+.pagehead { display: grid; gap: 1.2rem; align-items: center; margin: 0 0 1.6rem; padding: 1.4rem; background: var(--card); border: 3px solid var(--pencil); border-radius: 18px; box-shadow: 0 5px 0 var(--pencil), 0 18px 32px rgb(54 50 63 / 0.12); background-image: repeating-linear-gradient(-45deg, var(--ink) 0 10px, transparent 10px 18px, var(--sky) 18px 28px, transparent 28px 36px); background-size: 100% 8px; background-repeat: no-repeat; padding-top: 1.9rem; }
+@media (min-width: 46rem) { .pagehead { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+.pagehead h1 { margin: 0.2rem 0 0.6rem; }
+.pagehead .page__blurb { margin: 0 0 1rem; }
+.pagehead .cta { margin: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pagehead__art { width: 100%; max-width: 20rem; height: auto; justify-self: center; background: var(--paper); border: 2.5px solid var(--pencil); border-radius: var(--radius); }
+.tongues { margin-top: 1.8rem; }
+.tongues h2 { margin: 0 0 0.6rem; font-size: 1.15rem; }
+.tongues ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.tongues li { position: relative; display: grid; gap: 0.15rem; padding: 0.8rem 1rem 0.8rem 1rem; background: var(--card); border: 2px dashed var(--line); border-radius: 12px; }
+.tongues b { font-size: 1.1rem; }
+.tongues span { color: var(--pencil-soft); }
+.tongues small { justify-self: start; margin-top: 0.3rem; padding: 0.05rem 0.6rem; font: 0.75rem/1.5 var(--font-mono); color: #7c0c20; background: var(--ink-wash); border-radius: 999px; }
+@media print { .pagehead__art { display: none; } }

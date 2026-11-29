@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/contact</code></p>
-    <h1>Contact</h1>
-    <p class="page__blurb">Write to us. We read every letter, even the ones with no stamp.</p>
-    <p class="page__note" lang="hi">संपर्क — हमें लिखिए। हम हर चिट्ठी पढ़ते हैं, बिना टिकट वाली भी।</p>
-    <p class="page__note" lang="es">Contacto — Escríbenos. Leemos todas las cartas, incluso las que no llevan sello.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Second floor: the Bureau</a> <span aria-hidden="true">›</span> <span aria-current="page">Contact</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/contact</code></p>
+        <h1>Contact</h1>
+        <p class="page__blurb">Write to us. We read every letter, even the ones with no stamp.</p>
+        <p class="cta"><a class="btn btn--ink" href="/contactx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>संपर्क</b><span>हमें लिखिए। हम हर चिट्ठी पढ़ते हैं, बिना टिकट वाली भी।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Contacto</b><span>Escríbenos. Leemos todas las cartas, incluso las que no llevan sello.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/about"><b>About the Bureau</b><span>A pocket post office for links that went astray, run by one very small moth.</span></a></li>
       <li><a href="/about/team"><b>The counter staff</b><span>One moth, one bell, one rubber stamp. We are a small team.</span></a></li>

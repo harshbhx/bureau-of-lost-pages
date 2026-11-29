@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/accessibility</code></p>
-    <h1>Accessibility</h1>
-    <p class="page__blurb">Everything here works with a keyboard, a screen reader and with motion turned off.</p>
-    <p class="page__note" lang="hi">सुगम्यता — यहाँ सब कुछ कीबोर्ड, स्क्रीन रीडर और बिना ऐनिमेशन के चलता है।</p>
-    <p class="page__note" lang="es">Accesibilidad — Todo funciona con teclado, lector de pantalla y sin animaciones.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">The small print</a> <span aria-hidden="true">›</span> <span aria-current="page">Accessibility</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/accessibility</code></p>
+        <h1>Accessibility</h1>
+        <p class="page__blurb">Everything here works with a keyboard, a screen reader and with motion turned off.</p>
+        <p class="cta"><a class="btn btn--ink" href="/accessibilityx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>सुगम्यता</b><span>यहाँ सब कुछ कीबोर्ड, स्क्रीन रीडर और बिना ऐनिमेशन के चलता है।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Accesibilidad</b><span>Todo funciona con teclado, lector de pantalla y sin animaciones.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/privacy"><b>Privacy</b><span>We never read your address out loud. The jar keeps single letters; the museum keeps only near misses of our own pages.</span></a></li>
       <li><a href="/terms"><b>Terms</b><span>Please don&#39;t post live crickets. That&#39;s the whole list.</span></a></li>

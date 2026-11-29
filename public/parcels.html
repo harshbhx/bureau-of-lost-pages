@@ -28,12 +28,23 @@
     <nav aria-label="Site"><a href="/sitemap">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
-    <p class="page__kicker">Filed under <code>/parcels</code></p>
-    <h1>Parcels</h1>
-    <p class="page__blurb">Parcels that lost their way wait on the top shelf.</p>
-    <p class="page__note" lang="hi">पार्सल — रास्ता भूले पार्सल ऊपर वाली शेल्फ़ पर इंतज़ार करते हैं।</p>
-    <p class="page__note" lang="es">Paquetes — Los paquetes que se perdieron esperan en el estante de arriba.</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Front counter</a> <span aria-hidden="true">›</span> <a href="/sitemap">Ground floor: the counter</a> <span aria-hidden="true">›</span> <span aria-current="page">Parcels</span></nav>
+    <header class="pagehead">
+      <div class="pagehead__text">
+        <p class="page__kicker">Filed under <code>/parcels</code></p>
+        <h1>Parcels</h1>
+        <p class="page__blurb">Parcels that lost their way wait on the top shelf.</p>
+        <p class="cta"><a class="btn btn--ink" href="/parcelsx">Lose a letter to this page</a> <a class="btn" href="/">Back to the front counter</a></p>
+      </div>
+      <img class="pagehead__art" src="/assets/img/counter.svg" width="400" height="300" alt="" loading="lazy">
+    </header>
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title">In your language</h2>
+      <ul>
+        <li lang="hi"><b>पार्सल</b><span>रास्ता भूले पार्सल ऊपर वाली शेल्फ़ पर इंतज़ार करते हैं।</span><small>हिन्दी</small></li>
+        <li lang="es"><b>Paquetes</b><span>Los paquetes que se perdieron esperan en el estante de arriba.</span><small>Español</small></li>
+      </ul>
+    </section>
     <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>
       <li><a href="/"><b>Front counter</b><span>Where every letter starts. Ring the bell if nobody&#39;s here.</span></a></li>
       <li><a href="/send"><b>Send a letter</b><span>Write the address carefully. Every letter counts, literally.</span></a></li>
