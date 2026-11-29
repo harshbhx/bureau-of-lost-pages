@@ -46,6 +46,8 @@ No framework and no build step for the site. Vanilla HTML, CSS and ES modules.
 
 ## Run it
 
+Needs Node 22.12 or newer (Wrangler 4 requires it).
+
 ```bash
 npm install
 npm run build-pages                      # pages + sitemap + search from the ledger

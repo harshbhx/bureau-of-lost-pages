@@ -7,7 +7,7 @@
   "author": "Harsh Bhanushali",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "wrangler dev",
