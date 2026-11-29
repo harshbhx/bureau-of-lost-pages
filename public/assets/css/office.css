@@ -354,3 +354,110 @@
   .stamp { outline-color: CanvasText; }
   .tile { border-color: ButtonText; }
 }
+
+/* ---------- Extras: the jar and the postcards ---------- */
+.extras { display: grid; gap: 1.25rem; margin-top: 2rem; }
+@media (min-width: 56rem) { .extras { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+.card {
+  padding: 1.1rem 1.2rem 1.25rem;
+  background: var(--card);
+  border: 2.5px solid var(--pencil);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card h2 { margin: 0 0 0.6rem; font-size: 1.2rem; color: var(--ink); }
+
+.jar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.4rem;
+  border: 2px dashed transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--pencil);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jar:hover { border-color: var(--line); }
+.jar svg { width: 6.5rem; height: auto; flex: none; }
+.jar__fill { transition: y 0.8s var(--ease-out); }
+.jar__count { font-size: 1rem; }
+.jar__count b { display: block; font: 700 2.2rem/1 var(--font-mono); color: var(--ink); }
+.jar__line { margin: 0.6rem 0 0; }
+.jar__chart { margin-top: 0.8rem; }
+.jar__chart-title { margin: 0 0 0.4rem; font-weight: 700; }
+.bars { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+.bars li {
+  position: relative;
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--ink-wash) calc(var(--w, 0) * 100%), transparent 0);
+}
+.flying-letter {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  margin: -0.7em 0 0 -0.35em;
+  font: 2rem/1 var(--font-hand);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.postcards__list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+.postcard {
+  position: relative;
+  padding: 0.7rem 0.8rem 0.6rem;
+  background: #fff;
+  border: 2px solid var(--pencil);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 var(--line);
+  transform: rotate(var(--r, 0deg));
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+.postcard::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 3rem;
+  height: 14px;
+  margin-left: -1.5rem;
+  background: rgb(214 232 247 / 0.85);
+  transform: rotate(-3deg);
+}
+.postcard p { margin: 0 0 0.3rem; overflow-wrap: anywhere; }
+.postcard small { color: var(--pencil-soft); font-size: 0.85rem; }
+.postcard--empty { font-family: var(--font-body); font-size: 1rem; color: var(--pencil-soft); }
+.postcard.is-new { animation: pin 0.5s var(--ease-spring); }
+@keyframes pin { 0% { transform: translateY(-24px) rotate(-8deg); opacity: 0; } 100% { transform: rotate(var(--r, 0deg)); opacity: 1; } }
+.postcards__form label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.postcards__row { display: flex; gap: 0.5rem; }
+.postcards__row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--pencil);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--pencil);
+  font: 1.15rem var(--font-hand);
+}
+.postcards__row input:disabled, .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.postcards__hint { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--pencil-soft); }
+.postcards__status { margin: 0.4rem 0 0; font-weight: 600; min-height: 1.4em; }

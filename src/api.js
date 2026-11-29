@@ -1,5 +1,7 @@
-// JSON API for the shared layer (Dead Letter Jar, postcards).
-// Endpoints are added in their own change; until then every /api/* path is a JSON 404.
+// JSON API for the shared layer: the Dead Letter Jar (single letters) and postcards (short notes).
+// Same-origin only. Writes are rate-limited and validated with the same rules as the browser.
+
+import { cleanEdits, cleanNote } from '../public/assets/js/sanitize.js';
 
 export function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
@@ -13,7 +15,105 @@ export function json(body, status = 200, extra = {}) {
   });
 }
 
-export async function handleApi(request) {
+const night = (d = new Date()) => d.toISOString().slice(0, 10);
+const LANGS = new Set(['en', 'hi', 'es']);
+
+async function readBody(request) {
+  const type = request.headers.get('content-type') || '';
+  if (!type.includes('application/json')) return null;
+  const text = await request.text();
+  if (text.length > 2000) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+async function limited(request, env) {
+  if (!env.SHELF_LIMITER) return false;
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const bytes = new TextEncoder().encode(`${ip}|${night()}|bolp`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const key = [...new Uint8Array(digest).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const { success } = await env.SHELF_LIMITER.limit({ key });
+  return !success;
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get('origin');
+  return !origin || origin === new URL(request.url).origin;
+}
+
+async function getJar(env) {
+  const today = night();
+  const top = await env.DB.prepare(
+    `SELECT ch,
+            SUM(CASE WHEN kind = 'dropped' THEN count ELSE 0 END) AS dropped,
+            SUM(CASE WHEN kind = 'extra' THEN count ELSE 0 END) AS extra
+       FROM letters WHERE night = ?1 GROUP BY ch ORDER BY (dropped + extra) DESC, ch LIMIT 10`,
+  ).bind(today).all();
+  const totals = await env.DB.prepare(
+    `SELECT COALESCE(SUM(CASE WHEN night = ?1 THEN count END), 0) AS total, COALESCE(SUM(count), 0) AS allTime FROM letters`,
+  ).bind(today).first();
+  return { night: today, total: totals?.total || 0, allTime: totals?.allTime || 0, top: top.results || [] };
+}
+
+async function postJar(request, env) {
+  const body = await readBody(request);
+  const edits = cleanEdits(body && body.edits);
+  if (!edits.length) return json({ error: 'nothing to add' }, 422);
+  const today = night();
+  const stmt = env.DB.prepare(
+    `INSERT INTO letters (night, ch, kind, count) VALUES (?1, ?2, ?3, 1)
+     ON CONFLICT (night, ch, kind) DO UPDATE SET count = count + 1`,
+  );
+  await env.DB.batch(edits.map((e) => stmt.bind(today, e.ch, e.kind)));
+  const jar = await getJar(env);
+  return json({ total: jar.total }, 201);
+}
+
+async function getNotes(env) {
+  const rows = await env.DB.prepare(
+    `SELECT id, text, lang, created FROM notes WHERE hidden = 0 ORDER BY created DESC LIMIT 12`,
+  ).all();
+  return { notes: rows.results || [] };
+}
+
+async function postNote(request, env) {
+  const body = await readBody(request);
+  const lang = body && LANGS.has(body.lang) ? body.lang : 'en';
+  const note = cleanNote(body && body.text);
+  if (!note.text) return json({ error: 'empty' }, 422);
+  const hidden = note.ok ? 0 : 1;
+  if (note.reason !== 'long') {
+    await env.DB.prepare(`INSERT INTO notes (text, lang, created, hidden) VALUES (?1, ?2, ?3, ?4)`)
+      .bind(note.text.slice(0, 80), lang, Date.now(), hidden)
+      .run();
+  }
+  return note.ok ? json({ ok: true }, 201) : json({ filtered: true, reason: note.reason }, 422);
+}
+
+export async function handleApi(request, env) {
   const { pathname } = new URL(request.url);
-  return json({ error: 'not found', path: pathname }, 404);
+  const method = request.method;
+  try {
+    if (pathname === '/api/jar' || pathname === '/api/notes') {
+      if (!env.DB) return json({ error: 'storage unavailable' }, 503);
+      if (method === 'GET') {
+        const data = pathname === '/api/jar' ? await getJar(env) : await getNotes(env);
+        return json(data, 200, { 'cache-control': 'public, max-age=10' });
+      }
+      if (method === 'POST') {
+        if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+        if (env.SHELF_READONLY === 'true') return json({ readonly: true }, 503);
+        if (await limited(request, env)) return json({ error: 'slow down' }, 429);
+        return pathname === '/api/jar' ? postJar(request, env) : postNote(request, env);
+      }
+      return json({ error: 'method not allowed' }, 405, { allow: 'GET, POST' });
+    }
+    return json({ error: 'not found' }, 404);
+  } catch {
+    return json({ error: 'the counter is closed for a moment' }, 500);
+  }
 }

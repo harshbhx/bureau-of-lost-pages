@@ -6,6 +6,8 @@ import { guess } from './guesser.js';
 import { t, applyStatic, setLang, detectLang, lang } from './i18n.js';
 import { createMothball } from './mothball.js';
 import { createTiles } from './letters.js';
+import { createJar } from './jar.js';
+import { createPostcards } from './postcards.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,6 +97,21 @@ async function boot() {
   }
 
   say(g.status === 'bot' ? t('clerk.idleBot') : t('clerk.idle'));
+
+  // Shared layer: loads in the background and never blocks the counter.
+  const jar = createJar({ t, lang, reducedMotion });
+  const postcards = createPostcards({ t, lang });
+  jar.load();
+  postcards.load();
+  document.addEventListener('bolp:ring', () => postcards.unlock(), { once: true });
+  document.addEventListener('bolp:fixed', () => {
+    if (g.status !== 'found' || !g.edits?.length) return;
+    const letters = g.edits
+      .filter((e) => e.op === 'insert' || e.op === 'delete')
+      .map((e) => ({ kind: e.op === 'insert' ? 'dropped' : 'extra', ch: e.ch }))
+      .filter((l) => /^[a-z0-9-]$/.test(l.ch));
+    jar.add(letters, address);
+  });
 
   function landStamp(kind) {
     stamp.dataset.kind = kind;
