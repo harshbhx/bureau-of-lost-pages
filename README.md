@@ -35,7 +35,8 @@ Around the counter:
 
 | Part | What it does |
 |---|---|
-| `src/worker.js` | Cloudflare Worker. Every non-API path goes to `env.ASSETS.fetch(request)`, so `not_found_handling = "404-page"` answers unknown paths with `404.html` and **status 404**, for browsers and curl alike. `/404` and `/404.html` are rerouted so they're 404s too. |
+| `src/worker.js` | Cloudflare Worker. Every page goes through it (`run_worker_first`, static files skip it) and on to `env.ASSETS.fetch(request)`, so `not_found_handling = "404-page"` answers unknown paths with `404.html` and **status 404**, for browsers and curl alike. `/404` and `/404.html` are rerouted so they're 404s too. |
+| `src/edge.js` | **Fills the counter on the edge.** `HTMLRewriter` runs the same guesser as the browser and streams the answer into the 404 page: the *Looking for X?* link, the address and the title arrive in the first byte, even with JavaScript off. `request.cf` postmarks the envelope with your city and the Cloudflare data centre that sorted it (*Postmarked Vadodara · sorted at the Mumbai office (BOM)*). |
 | `src/api.js` | `GET/POST /api/jar` and `/api/notes` on **D1**. Same-origin only, rate-limited, size-capped, validated by the same rules the browser uses (`public/assets/js/sanitize.js`). Postcards are public only after review. |
 | `public/404.html` | The post office. Semantic HTML first: the sign, the ways out and a full list of pages work with JavaScript off. The scene and Mothball are inline SVG drawn for this entry. |
 | `public/assets/js/guesser.js` | Pure function: normalises the address, scores every real page (OSA Damerau–Levenshtein, aliases in three languages, token overlap) and returns *found / maybe / none / bot*, an explanation and the **edit script** that becomes the letter tiles. It can only ever suggest pages from the ledger. |
@@ -72,7 +73,8 @@ Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml`
 ## Privacy and safety
 
 - No analytics, trackers, cookies or request logs (Worker observability is switched off in `wrangler.toml`).
-- Like any web page, the address you typed is part of the request your browser makes. After that, **our code only uses it inside your browser** to work out the suggestion. It is never sent to our API and never stored.
+- Like any web page, the address you typed is part of the request your browser makes. Our Worker reads it once to fill in the suggestion and the browser works it out again; it is never sent to our API, never logged and never stored.
+- The postmark (your city and the Cloudflare data centre) comes from Cloudflare's `request.cf` for that one response, is shown only to you, and is never stored.
 - The jar receives single letters only, and only after you fix your address.
 - Your stamps, visits, settings and your own postcards stay in your browser.
 - **Postcards are reviewed before everyone sees them.** A new postcard shows on your own board straight away; it becomes public only when approved. Links, markup and unkind words are refused before they are even sent (`public/assets/js/sanitize.js`, the same rules run again on the server). Until there are approved postcards, the board shows a few notes signed by Mothball.

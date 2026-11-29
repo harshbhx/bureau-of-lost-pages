@@ -8,6 +8,16 @@
   <title>404 · Address not found — Bureau of Lost Pages</title>
   <meta name="description" content="Return to sender: there is no page at this address. The Bureau of Lost Pages post office will help you find where it moved.">
   <meta name="theme-color" content="#fff3c4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bureau of Lost Pages">
+  <meta property="og:title" content="404 — Return to sender · Bureau of Lost Pages">
+  <meta property="og:description" content="Your letter came back. Mothball, the postal moth, will help you put the missing letter back and forward it to the page that moved.">
+  <meta property="og:image" content="/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An airmail envelope addressed to /prcing with a dashed slot for the missing i, stamped FORWARDED, and Mothball the postal moth">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="/assets/img/og.png">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/patrick-hand-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/base.css">
@@ -173,6 +183,7 @@
             <p class="stamp" id="stamp" hidden></p>
             <p class="envelope__label" data-i18n="letter.to">To:</p>
             <div class="address" id="address" role="group" aria-label="Address on the envelope"><span class="address__text">(the address you typed)</span></div>
+            <p class="envelope__route" id="route" hidden></p>
             <p class="envelope__from"><span data-i18n="letter.from">From: you, just now</span> <span class="envelope__no" id="letter-no"></span></p>
           </div>
         </div>

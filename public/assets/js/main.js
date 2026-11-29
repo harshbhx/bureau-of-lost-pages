@@ -102,7 +102,16 @@ async function boot() {
   address.setAttribute('aria-label', t('letter.addressLabel', { address: shown }));
 
   const letterNo = seedFrom(g.input).letterNo;
+  // Filled on Cloudflare's edge from request.cf (see src/edge.js); missing when served without the Worker.
+  const route = $('route');
+  function renderRoute() {
+    const { city, office, colo } = route.dataset;
+    const key = city && office ? 'letter.routeFull' : city ? 'letter.routeCity' : office ? 'letter.routeOffice' : colo ? 'letter.routeColo' : '';
+    route.hidden = !key;
+    if (key) route.textContent = t(key, { city, office, colo });
+  }
   function renderPostmark() {
+    renderRoute();
     $('letter-no').textContent = t('letter.no', { no: `404-${letterNo}` });
     try {
       $('postmark-date').textContent = new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short' }).format(new Date());

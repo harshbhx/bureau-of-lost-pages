@@ -13,7 +13,7 @@ not_found_handling = "404-page"        # unknown paths → nearest 404.html with
 html_handling = "auto-trailing-slash"  # public/pricing.html is served at /pricing (D03)
 # /api/* is the jar + noticeboard API. /404 and /404.html are routed through the Worker because
 # the 404.html file exists and would otherwise be served with status 200 (14 §B.8).
-run_worker_first = ["/api/*", "/404", "/404.html"]
+run_worker_first = ["/*", "!/assets/*", "!/data/*", "!/sw.js", "!/robots.txt"]
 
 [[d1_databases]]
 binding = "DB"

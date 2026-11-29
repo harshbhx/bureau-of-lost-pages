@@ -38,7 +38,10 @@ for c in "${CASES[@]}"; do
 done
 
 # The 404 body must be the office, not an empty response.
-if curl -s --max-time 15 "$BASE/this-does-not-exist" | grep -q "Bureau of Lost Pages"; then
+# Read the whole body first: with a streamed (chunked) body, "grep -q" closing the pipe early would
+# make curl fail and pipefail report a false FAIL.
+body="$(curl -s --max-time 15 "$BASE/this-does-not-exist")"
+if printf '%s' "$body" | grep -q "Bureau of Lost Pages"; then
   echo "404 body contains the office page: ok"
 else
   echo "404 body is NOT the office page: FAIL"; fail=1
