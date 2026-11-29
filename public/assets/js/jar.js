@@ -2,6 +2,7 @@
 // Only single letters are ever sent (never the address), and only after the visitor fixed theirs.
 
 import { api } from './api.js';
+import { isLetter } from './sanitize.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -58,9 +59,19 @@ export function createJar({ t, lang, reducedMotion }) {
     chart.hidden = !open;
   });
 
+  // Never trust the wire: keep only real single letters and whole, non-negative counts.
+  const count0 = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Math.floor(Number(n)) : 0);
+  function clean(raw) {
+    const top = (Array.isArray(raw.top) ? raw.top : [])
+      .filter((r) => r && isLetter(r.ch))
+      .slice(0, 10)
+      .map((r) => ({ ch: r.ch, dropped: count0(r.dropped), extra: count0(r.extra) }));
+    return { total: count0(raw.total), top };
+  }
+
   async function load() {
     const res = await api('/api/jar');
-    if (res.ok && res.data) data = { total: res.data.total || 0, top: res.data.top || [] };
+    if (res.ok && res.data) data = clean(res.data);
     else online = false;
     render();
   }
@@ -98,7 +109,7 @@ export function createJar({ t, lang, reducedMotion }) {
     line.textContent = t('jar.lineYours', { ch: letters.map((l) => l.ch).join('”, “') });
     const res = await api('/api/jar', { edits: letters });
     if (res.ok && res.data && typeof res.data.total === 'number') {
-      data.total = Math.max(data.total, res.data.total);
+      data.total = Math.max(data.total, count0(res.data.total));
       count.textContent = fmt(data.total);
     }
   }

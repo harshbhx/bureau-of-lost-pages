@@ -42,7 +42,10 @@ export function createPostcards({ t, lang }) {
 
   async function load() {
     const res = await api('/api/notes');
-    notes = res.ok && res.data ? res.data.notes || [] : [];
+    const raw = res.ok && res.data && Array.isArray(res.data.notes) ? res.data.notes : [];
+    notes = raw
+      .filter((n) => n && typeof n.text === 'string' && n.text.trim())
+      .map((n) => ({ id: n.id, text: n.text.slice(0, NOTE_MAX), lang: ['en', 'hi', 'es'].includes(n.lang) ? n.lang : 'en' }));
     render();
   }
 
@@ -52,9 +55,11 @@ export function createPostcards({ t, lang }) {
     hint.textContent = t('pc.open');
   }
 
-  input.addEventListener('input', () => {
-    left.value = String(NOTE_MAX - [...input.value].length);
-  });
+  const showLeft = () => {
+    left.value = t('pc.left', { n: NOTE_MAX - [...input.value].length });
+  };
+  input.addEventListener('input', showLeft);
+  showLeft();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -73,7 +78,7 @@ export function createPostcards({ t, lang }) {
       list.querySelector('.postcard--empty')?.remove();
       list.prepend(slip(notes[0], true));
       input.value = '';
-      left.value = String(NOTE_MAX);
+      showLeft();
       status.textContent = t('pc.posted');
     } else if (res.status === 422) status.textContent = t('pc.filtered');
     else if (res.status === 429) status.textContent = t('pc.slow');
@@ -81,5 +86,5 @@ export function createPostcards({ t, lang }) {
     else status.textContent = t('pc.closed');
   });
 
-  return { load, unlock, render };
+  return { load, unlock, render: () => { render(); showLeft(); } };
 }

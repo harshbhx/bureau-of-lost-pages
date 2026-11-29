@@ -5,15 +5,28 @@
 const KEY = 'bolp:v1';
 let cache = null;
 
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const strings = (v, max) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, max) : []);
+
+/** Stored data can be missing, corrupted or edited by hand, so every field is checked on the way in. */
 function read() {
   if (cache) return cache;
   let data = {};
   try {
-    data = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    data = JSON.parse(localStorage.getItem(KEY) || '{}');
   } catch {
     data = {};
   }
-  cache = { visits: 0, lost: [], stamps: [], prefs: {}, ...data };
+  if (!isObject(data)) data = {};
+  cache = {
+    visits: Number.isFinite(data.visits) && data.visits > 0 ? Math.floor(data.visits) : 0,
+    firstSeen: Number.isFinite(data.firstSeen) ? data.firstSeen : 0,
+    lastSeen: Number.isFinite(data.lastSeen) ? data.lastSeen : 0,
+    lost: strings(data.lost, 10).map((p) => p.slice(0, 121)),
+    stamps: strings(data.stamps, 12),
+    notes: strings(data.notes, 3).map((n) => n.slice(0, 80)),
+    prefs: isObject(data.prefs) ? data.prefs : {},
+  };
   return cache;
 }
 

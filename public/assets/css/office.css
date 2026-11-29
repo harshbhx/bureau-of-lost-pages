@@ -53,6 +53,7 @@
 /* ---------- Counter layout ---------- */
 .counter {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* lets children shrink at 320 px and at 200% text size */
   gap: 1.25rem;
   align-items: start;
 }
@@ -149,7 +150,7 @@
 .bubble p:last-child { margin: 0; font-size: 1.05rem; min-height: 3.1em; }
 
 /* ---------- The letter ---------- */
-.letter { display: grid; gap: 0.9rem; }
+.letter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
 .letter__title { margin: 0; font-size: 1.15rem; color: var(--pencil); }
 
 .envelope { position: relative; perspective: 900px; }
@@ -356,7 +357,7 @@
 }
 
 /* ---------- Extras: the jar and the postcards ---------- */
-.extras { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.extras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 2rem; }
 @media (min-width: 56rem) { .extras { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
 .card {
   padding: 1.1rem 1.2rem 1.25rem;
@@ -370,7 +371,8 @@
 .jar {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   width: 100%;
   padding: 0.4rem;
   border: 2px dashed transparent;
@@ -382,9 +384,9 @@
   cursor: pointer;
 }
 .jar:hover { border-color: var(--line); }
-.jar svg { width: 6.5rem; height: auto; flex: none; }
+.jar svg { width: min(6.5rem, 40%); height: auto; flex: none; }
 .jar__fill { transition: y 0.8s var(--ease-out); }
-.jar__count { font-size: 1rem; }
+.jar__count { font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
 .jar__count b { display: block; font: 700 2.2rem/1 var(--font-mono); color: var(--ink); }
 .jar__line { margin: 0.6rem 0 0; }
 .jar__chart { margin-top: 0.8rem; }
@@ -415,7 +417,7 @@
   list-style: none;
   display: grid;
   gap: 0.8rem;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
 }
 .postcard {
   position: relative;
@@ -446,9 +448,9 @@
 .postcard.is-new { animation: pin 0.5s var(--ease-spring); }
 @keyframes pin { 0% { transform: translateY(-24px) rotate(-8deg); opacity: 0; } 100% { transform: rotate(var(--r, 0deg)); opacity: 1; } }
 .postcards__form label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
-.postcards__row { display: flex; gap: 0.5rem; }
+.postcards__row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .postcards__row input {
-  flex: 1;
+  flex: 1 1 10rem;
   min-width: 0;
   min-height: 44px;
   padding: 0.5rem 0.8rem;
