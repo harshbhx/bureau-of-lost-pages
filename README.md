@@ -1,14 +1,33 @@
-# Bureau of Lost Pages
+<div align="center">
 
-[![ci](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/ci.yml/badge.svg)](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/ci.yml) [![deploy](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/deploy.yml/badge.svg)](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/deploy.yml)
+# 📮 Bureau of Lost Pages
 
-![An airmail envelope addressed to /prcing with a dashed slot for the missing i, stamped FORWARDED, next to Mothball the postal moth at the counter](public/assets/img/og.png)
+**A pocket post office for links that went astray.**
 
-**A pocket post office for links that went astray.** Our entry for the [haX.baby 404 Hackathon](https://hax.baby/hack404), in the **Cute** world: *The Pocket Post Office*.
+[![Live](https://img.shields.io/badge/live-try%20%2Fprcing-d6336c?style=for-the-badge)](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
+[![haX.baby 404](https://img.shields.io/badge/haX.baby-404%20Hackathon-f4a261?style=for-the-badge)](https://hax.baby/hack404)
+[![World](https://img.shields.io/badge/world-Cute-ffb4c8?style=for-the-badge)](#the-story)
+
+[![ci](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/ci.yml/badge.svg)](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/ci.yml)
+[![deploy](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/deploy.yml/badge.svg)](https://github.com/harshbhx/bureau-of-lost-pages/actions/workflows/deploy.yml)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%C2%B7%20D1%20%C2%B7%20Durable%20Objects-f38020?logo=cloudflare&logoColor=white)
+![No framework](https://img.shields.io/badge/framework-none-2a9d8f)
+![a11y](https://img.shields.io/badge/axe-0%20violations-264653)
+![License](https://img.shields.io/github/license/harshbhx/bureau-of-lost-pages)
+
+<img src="docs/media/demo.gif" alt="Typing /prcing: ring the bell, put the missing i back, lift the flap, deliver. The page lands on Postage rates." width="720">
+
+<sub>The whole game in ten seconds: ring the bell, put the letter back, lift the flap, get delivered.</sub>
+
+</div>
+
+**Our entry for the [haX.baby 404 Hackathon](https://hax.baby/hack404), in the *Cute* world: *The Pocket Post Office*.**
 
 When you type an address that doesn't exist, your letter comes back to the counter. Mothball, a very small postal moth, reads the pencilled address with you, finds the letter that fell out, and lets you put it back. He stamps it **FORWARDED**, you lift the flap, and the page that moved has left you a note.
 
-- **Live:** _added after the first deploy_
+![An airmail envelope addressed to /prcing with a dashed slot for the missing i, stamped FORWARDED, next to Mothball the postal moth at the counter](public/assets/img/og.png)
+
+- **Live:** https://bureau-of-lost-pages.creharsh.workers.dev
 - **A broken link to try:** `/prcing` (also `/abuot`, `/contactt`, `/blog/moth-cair`, `/pr`, `/this-does-not-exist`)
 - Every unknown path returns **HTTP 404** with the post office, including `/404`, `/404.html` and deep paths.
 
@@ -130,3 +149,15 @@ We used **Claude (Anthropic)** throughout, and we want to be precise about it:
 - Mothball does **not** use AI at runtime: the guesser is plain deterministic code, and his voice is the browser's built-in speech.
 
 Made by Harsh Bhanushali.
+
+---
+
+<div align="center">
+
+### Lost something? Ring the bell.
+
+[**Open the post office →**](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
+
+<sub>Every unknown address gets a real <b>HTTP 404</b>. Mothball is just very polite about it. 🪽</sub>
+
+</div>
