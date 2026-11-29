@@ -14,6 +14,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Shows as "production" with the live link on the repo page.
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -54,4 +58,15 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Check 404 statuses on the live site
         if: steps.gate.outputs.run == 'true' && steps.deploy.outputs.url != ''
-        run: sleep 5 && bash tools/check-404.sh "${{ steps.deploy.outputs.url }}"
+        run: |
+          sleep 5
+          set -o pipefail
+          {
+            echo "### Live: ${{ steps.deploy.outputs.url }}"
+            echo
+            echo "Try a broken link: [/prcing](${{ steps.deploy.outputs.url }}/prcing)"
+            echo
+            echo '```'
+            bash tools/check-404.sh "${{ steps.deploy.outputs.url }}"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
