@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# wrangler / local state
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs and reports
+*.log
+lighthouse-*.html
+lighthouse-*.json
+coverage/
+shots/
+test-results/
+playwright-report/

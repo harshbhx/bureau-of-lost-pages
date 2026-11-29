@@ -1,0 +1,29 @@
+{
+  "name": "bureau-of-lost-pages",
+  "version": "0.0.0",
+  "private": true,
+  "description": "haX.baby 404 Hackathon entry. Built during the 24-hour window.",
+  "license": "MIT",
+  "author": "Harsh Bhanushali",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "build-pages": "node scripts/build-pages.mjs",
+    "test": "node --test test/",
+    "check-404": "bash tools/check-404.sh",
+    "deploy": "wrangler deploy && bash tools/check-404.sh \"$SITE_URL\"",
+    "preflight": "bash tools/preflight.sh",
+    "db:migrate:local": "wrangler d1 migrations apply bolp-shelf --local",
+    "db:migrate:remote": "wrangler d1 migrations apply bolp-shelf --remote",
+    "shots": "playwright test test/shots.spec.mjs",
+    "verify": "playwright test test/verify.spec.mjs && bash tools/check-404.sh \"$SITE_URL\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.36.0",
+    "@playwright/test": "^1.50.0",
+    "@axe-core/playwright": "^4.10.0"
+  }
+}
