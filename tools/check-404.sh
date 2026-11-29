@@ -41,7 +41,8 @@ done
 # Read the whole body first: with a streamed (chunked) body, "grep -q" closing the pipe early would
 # make curl fail and pipefail report a false FAIL.
 body="$(curl -s --max-time 15 "$BASE/this-does-not-exist")"
-if printf '%s' "$body" | grep -q "Bureau of Lost Pages"; then
+case "$body" in *"Bureau of Lost Pages"*) found=1 ;; *) found=0 ;; esac  # no pipe: grep -q + pipefail fails on large bodies (SIGPIPE)
+if [ "$found" = 1 ]; then
   echo "404 body contains the office page: ok"
 else
   echo "404 body is NOT the office page: FAIL"; fail=1
