@@ -141,3 +141,14 @@ export async function handleApi(request, env, ctx) {
     return json({ error: 'the counter is closed for a moment' }, 500);
   }
 }
+
+/** Nightly tidy-up (cron, 00:17 UTC): forget hidden postcards after a week and jar nights after 60 days. */
+export async function prune(env) {
+  if (!env.DB) return;
+  const weekAgo = Date.now() - 7 * 864e5;
+  const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM notes WHERE hidden = 1 AND created < ?1`).bind(weekAgo),
+    env.DB.prepare(`DELETE FROM letters WHERE night < ?1`).bind(cutoff),
+  ]);
+}
