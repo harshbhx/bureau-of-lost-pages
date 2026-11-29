@@ -18,6 +18,7 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/landing.css">
   <script type="module" src="/assets/js/site.js"></script>
 </head>
 <body>
@@ -27,39 +28,54 @@
     <nav aria-label="Site"><a href="/sitemap" aria-current="page">Every page</a> · <a href="/search">Search</a></nav>
   </header>
   <main id="main" class="wrap page">
+    <p class="page__kicker">The whole building</p>
     <h1>Every page we have</h1>
-    <p>The full list, in the order Mothball filed them.</p>
+    <p class="page__blurb">28 rooms on five floors, filed by Mothball. Pick a floor, or <a href="/search">search</a>.</p>
+    <div class="floors">
+    <section class="floor"><h2>Ground floor: the counter <small>7 pages</small></h2><p>Send a letter, track it, see what it costs.</p>
     <ul class="page-list">
-      <li><a href="/">Front counter</a> <code>/</code></li>
-      <li><a href="/about">About the Bureau</a> <code>/about</code></li>
-      <li><a href="/about/team">The counter staff</a> <code>/about/team</code></li>
-      <li><a href="/about/mothball">Meet Mothball</a> <code>/about/mothball</code></li>
-      <li><a href="/contact">Contact</a> <code>/contact</code></li>
-      <li><a href="/hours">Opening hours</a> <code>/hours</code></li>
-      <li><a href="/locations">Branches</a> <code>/locations</code></li>
-      <li><a href="/pricing">Postage rates</a> <code>/pricing</code></li>
-      <li><a href="/privacy">Privacy</a> <code>/privacy</code></li>
-      <li><a href="/press">Press</a> <code>/press</code></li>
-      <li><a href="/terms">Terms</a> <code>/terms</code></li>
-      <li><a href="/faq">Questions</a> <code>/faq</code></li>
-      <li><a href="/send">Send a letter</a> <code>/send</code></li>
-      <li><a href="/track">Track a letter</a> <code>/track</code></li>
-      <li><a href="/stamps">The stamp album</a> <code>/stamps</code></li>
-      <li><a href="/postcards">Postcards from the lost</a> <code>/postcards</code></li>
-      <li><a href="/forwarding">How forwarding works</a> <code>/forwarding</code></li>
-      <li><a href="/careers">Work the counter</a> <code>/careers</code></li>
-      <li><a href="/blog">Bureau bulletin</a> <code>/blog</code></li>
-      <li><a href="/blog/how-to-address-a-letter">How to address a letter</a> <code>/blog/how-to-address-a-letter</code></li>
-      <li><a href="/blog/moth-care">Caring for your postal moth</a> <code>/blog/moth-care</code></li>
-      <li><a href="/blog/lamp-safety">Lamp safety for moths</a> <code>/blog/lamp-safety</code></li>
-      <li><a href="/parcels">Parcels</a> <code>/parcels</code></li>
-      <li><a href="/dead-letters">The Dead Letter Office</a> <code>/dead-letters</code></li>
-      <li><a href="/po-boxes">PO boxes</a> <code>/po-boxes</code></li>
-      <li><a href="/engine-room">The engine room</a> <code>/engine-room</code></li>
-      <li><a href="/accessibility">Accessibility</a> <code>/accessibility</code></li>
-      <li><a href="/search">Search</a> <code>/search</code></li>
-      <li><a href="/sitemap">Every page we have</a> <code>/sitemap</code></li>
-    </ul>
+      <li><a href="/">Front counter</a> <code>/</code><span>Where every letter starts. Ring the bell if nobody&#39;s here.</span></li>
+      <li><a href="/send">Send a letter</a> <code>/send</code><span>Write the address carefully. Every letter counts, literally.</span></li>
+      <li><a href="/track">Track a letter</a> <code>/track</code><span>Your letter is somewhere between here and the right page.</span></li>
+      <li><a href="/pricing">Postage rates</a> <code>/pricing</code><span>Forwarding a lost page costs nothing. Kind words are accepted as tips.</span></li>
+      <li><a href="/forwarding">How forwarding works</a> <code>/forwarding</code><span>We compare your address with every page we have and look for the dropped letter.</span></li>
+      <li><a href="/parcels">Parcels</a> <code>/parcels</code><span>Parcels that lost their way wait on the top shelf.</span></li>
+      <li><a href="/po-boxes">PO boxes</a> <code>/po-boxes</code><span>Tiny doors, tiny keys, very tidy.</span></li>
+    </ul></section>
+    <section class="floor"><h2>First floor: play <small>5 pages</small></h2><p>The toys, the museum and the machines.</p>
+    <ul class="page-list">
+      <li><a href="/stamps">The stamp album</a> <code>/stamps</code><span>One stamp for every visit. The rare one is hidden in the sorting room.</span></li>
+      <li><a href="/postcards">Postcards from the lost</a> <code>/postcards</code><span>Notes left by visitors for the next person who gets lost.</span></li>
+      <li><a href="/dead-letters">The Dead Letter Office</a> <code>/dead-letters</code><span>A museum of every address the internet got almost right. Your typo might be hanging here.</span></li>
+      <li><a href="/engine-room">The engine room</a> <code>/engine-room</code><span>The pipes and machines behind the counter, each one shown working for you right now.</span></li>
+      <li><a href="/search">Search</a> <code>/search</code><span>Type a word and we&#39;ll check every pigeonhole.</span></li>
+    </ul></section>
+    <section class="floor"><h2>Second floor: the Bureau <small>8 pages</small></h2><p>Who we are, where we are, when we are open.</p>
+    <ul class="page-list">
+      <li><a href="/about">About the Bureau</a> <code>/about</code><span>A pocket post office for links that went astray, run by one very small moth.</span></li>
+      <li><a href="/about/team">The counter staff</a> <code>/about/team</code><span>One moth, one bell, one rubber stamp. We are a small team.</span></li>
+      <li><a href="/about/mothball">Meet Mothball</a> <code>/about/mothball</code><span>Postal moth, night shift and day shift. Likes lamps, dislikes typos.</span></li>
+      <li><a href="/careers">Work the counter</a> <code>/careers</code><span>Wanted: someone patient with typos and good at ringing bells.</span></li>
+      <li><a href="/locations">Branches</a> <code>/locations</code><span>Every broken link on the web is technically one of our branches.</span></li>
+      <li><a href="/hours">Opening hours</a> <code>/hours</code><span>Open whenever someone gets lost, which is always.</span></li>
+      <li><a href="/press">Press</a> <code>/press</code><span>Photos of Mothball are available. He insists on his good side.</span></li>
+      <li><a href="/contact">Contact</a> <code>/contact</code><span>Write to us. We read every letter, even the ones with no stamp.</span></li>
+    </ul></section>
+    <section class="floor"><h2>Reading room <small>5 pages</small></h2><p>Advice from the counter staff, and your questions answered.</p>
+    <ul class="page-list">
+      <li><a href="/blog">Bureau bulletin</a> <code>/blog</code><span>Short notes from behind the counter.</span></li>
+      <li><a href="/blog/how-to-address-a-letter">How to address a letter</a> <code>/blog/how-to-address-a-letter</code><span>Slashes go between the words. Spaces do not go anywhere.</span></li>
+      <li><a href="/blog/moth-care">Caring for your postal moth</a> <code>/blog/moth-care</code><span>Warm lamp, dry envelopes, no wool jumpers nearby.</span></li>
+      <li><a href="/blog/lamp-safety">Lamp safety for moths</a> <code>/blog/lamp-safety</code><span>Admire the light. Do not hug the light.</span></li>
+      <li><a href="/faq">Questions</a> <code>/faq</code><span>Why a moth? Moths always find the light. So do lost visitors, eventually.</span></li>
+    </ul></section>
+    <section class="floor"><h2>The small print <small>3 pages</small></h2><p>Privacy, terms and access.</p>
+    <ul class="page-list">
+      <li><a href="/privacy">Privacy</a> <code>/privacy</code><span>We never read your address out loud. The jar keeps single letters; the museum keeps only near misses of our own pages.</span></li>
+      <li><a href="/terms">Terms</a> <code>/terms</code><span>Please don&#39;t post live crickets. That&#39;s the whole list.</span></li>
+      <li><a href="/accessibility">Accessibility</a> <code>/accessibility</code><span>Everything here works with a keyboard, a screen reader and with motion turned off.</span></li>
+    </ul></section>
+    </div>
   </main>
   <footer class="wrap page-footer">
     <p><a href="/">Back to the front counter</a> · Bureau of Lost Pages, a pocket post office for links that went astray.</p>

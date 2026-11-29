@@ -37,6 +37,7 @@ function shell({ title, description, body, current, scripts = '' }) {
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/landing.css">
   <script type="module" src="/assets/js/site.js"></script>${scripts}
 </head>
 <body>
@@ -60,6 +61,37 @@ const list = (pages) =>
   `<ul class="page-list">\n${pages
     .map((p) => `      <li><a href="${esc(p.path)}">${esc(p.title.en)}</a> <code>${esc(p.path)}</code></li>`)
     .join('\n')}\n    </ul>`;
+
+// The building, floor by floor. A page not named here lands on the last floor, so a new ledger
+// entry is never lost from the sitemap.
+const FLOORS = [
+  ['Ground floor: the counter', 'Send a letter, track it, see what it costs.', ['/', '/send', '/track', '/pricing', '/forwarding', '/parcels', '/po-boxes']],
+  ['First floor: play', 'The toys, the museum and the machines.', ['/stamps', '/postcards', '/dead-letters', '/engine-room', '/search']],
+  ['Second floor: the Bureau', 'Who we are, where we are, when we are open.', ['/about', '/about/team', '/about/mothball', '/careers', '/locations', '/hours', '/press', '/contact']],
+  ['Reading room', 'Advice from the counter staff, and your questions answered.', ['/blog', '/blog/how-to-address-a-letter', '/blog/moth-care', '/blog/lamp-safety', '/faq']],
+  ['The small print', 'Privacy, terms and access.', ['/privacy', '/terms', '/accessibility']],
+];
+const byPath = new Map(ledger.pages.map((p) => [p.path, p]));
+const floorOf = (path) => {
+  const f = FLOORS.find((fl) => fl[2].includes(path));
+  return f ? f[0] : FLOORS[FLOORS.length - 1][0];
+};
+const card = (p) => `<li><a href="${esc(p.path)}">${esc(p.title.en)}</a> <code>${esc(p.path)}</code><span>${esc(p.blurb.en)}</span></li>`;
+function floorsHtml() {
+  const listed = new Set(FLOORS.flatMap((f) => f[2]));
+  return FLOORS.map(([name, sub, paths], i) => {
+    const pages = paths.map((x) => byPath.get(x)).filter(Boolean);
+    if (i === FLOORS.length - 1) for (const p of ledger.pages) if (!listed.has(p.path) && !['/sitemap'].includes(p.path)) pages.push(p);
+    return `    <section class="floor"><h2>${esc(name)} <small>${pages.length} pages</small></h2><p>${esc(sub)}</p>\n    <ul class="page-list">\n      ${pages.map(card).join('\n      ')}\n    </ul></section>`;
+  }).join('\n');
+}
+// Three neighbours from the same floor, for the foot of an inner page.
+function moreHtml(path) {
+  const floor = FLOORS.find((f) => f[0] === floorOf(path));
+  const near = floor[2].filter((x) => x !== path && byPath.has(x)).slice(0, 3).map((x) => byPath.get(x));
+  if (!near.length) return '';
+  return `    <aside class="more" aria-labelledby="more-title"><h2 id="more-title">More from this floor</h2><ul>\n      ${near.map((p) => `<li><a href="${esc(p.path)}"><b>${esc(p.title.en)}</b><span>${esc(p.blurb.en)}</span></a></li>`).join('\n      ')}\n    </ul></aside>\n`;
+}
 
 async function write(rel, html) {
   const file = join(pub, rel);
@@ -116,7 +148,8 @@ for (const p of ledger.pages) {
     <p class="page__blurb">${esc(p.blurb.en)}</p>
 ${room ? `${room.body}\n` : ''}    <p class="page__note" lang="hi">${esc(p.title.hi)} — ${esc(p.blurb.hi)}</p>
     <p class="page__note" lang="es">${esc(p.title.es)} — ${esc(p.blurb.es)}</p>
-    <p><a class="btn" href="/">Back to the front counter</a></p>`;
+    <p><a class="btn" href="/">Back to the front counter</a></p>
+${moreHtml(p.path)}`;
   await write(`${p.path.slice(1)}.html`, shell({ title: p.title.en, description: p.blurb.en, body, current: p.path, scripts: room?.scripts || '' }));
   count++;
 }
@@ -125,7 +158,7 @@ await write('sitemap.html', shell({
   title: 'Every page we have',
   description: 'Every real page of the Bureau of Lost Pages.',
   current: '/sitemap',
-  body: `    <h1>Every page we have</h1>\n    <p>The full list, in the order Mothball filed them.</p>\n    ${list(ledger.pages)}`,
+  body: `    <p class="page__kicker">The whole building</p>\n    <h1>Every page we have</h1>\n    <p class="page__blurb">${ledger.pages.length - 1} rooms on five floors, filed by Mothball. Pick a floor, or <a href="/search">search</a>.</p>\n    <div class="floors">\n${floorsHtml()}\n    </div>`,
 }));
 
 await write('search.html', shell({
