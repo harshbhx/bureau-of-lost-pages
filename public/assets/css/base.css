@@ -126,9 +126,9 @@ a:hover { color: var(--ink); }
   gap: 0.6rem;
   align-items: center;
 }
-.ways-out form { display: flex; gap: 0.4rem; flex: 1 1 16rem; min-width: 0; }
+.ways-out form { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1 1 16rem; min-width: 0; }
 .ways-out input[type='search'] {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
   min-height: 44px;
   padding: 0.5rem 0.9rem;
@@ -177,4 +177,6 @@ a:hover { color: var(--ink); }
   cursor: pointer;
 }
 .chip[aria-pressed='true'] { background: var(--pencil); color: var(--card); }
+.chip__state { margin-left: 0.35em; font-weight: 400; opacity: 0.9; }
+.btn, .chip { max-width: 100%; }
 .chip:hover { border-color: var(--ink); }

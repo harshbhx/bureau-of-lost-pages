@@ -5,7 +5,7 @@
 .page__kicker { margin: 0; font-family: var(--font-mono); color: var(--pencil-soft); }
 .page__blurb { font-size: 1.2rem; max-width: 40rem; }
 .page__note { color: var(--pencil-soft); max-width: 40rem; }
-.page-list { list-style: none; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.page-list { list-style: none; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); }
 .page-list li { background: var(--card); border: 2px dashed var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; }
 .page-list code { display: block; font-family: var(--font-mono); font-size: 0.85rem; color: var(--pencil-soft); }
 .page-list li[hidden] { display: none; }
