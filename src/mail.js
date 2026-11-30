@@ -5,7 +5,7 @@
 import { guess } from '../public/assets/js/guesser.js';
 import { seedFrom } from '../public/assets/js/seed.js';
 
-export const DEFAULT_SITE = 'https://bureau-of-lost-pages.creharsh.workers.dev';
+export const DEFAULT_SITE = 'https://404.byharsh.cv';
 const MAX_RAW = 200_000;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
