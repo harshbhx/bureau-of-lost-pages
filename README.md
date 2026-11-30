@@ -41,6 +41,8 @@ When you type an address that doesn't exist, your letter comes back to the count
 
 ## The story
 
+**World:** *Cute*, the Pocket Post Office. **The lost destination** is the page you meant to reach: the URL is the address on an envelope, a 404 is that letter coming back to the counter marked *return to sender*, and Mothball's job is to put the missing letter back so it can be delivered. **How we built it:** one Cloudflare Worker in front of static files (no framework), with the same address guesser running on the edge and in the browser, plus D1, a Durable Object and Email Workers for the parts that are shared between visitors.
+
 The brief asked for "a tiny postal worker with a letter addressed to a page that moved". Most broken links aren't mysteries: a letter fell out (`/prcing`), two swapped (`/abuot`), one key was pressed twice (`/contactt`). So in our post office, **the URL is the address on an envelope**, and fixing it is the game.
 
 1. **You arrive.** The sign says, in plain words, what happened. If the guesser is confident, a line under it already says *Looking for Postage rates? Go to /pricing*. Home, Back, every page and search are visible before you touch anything. Someone who skips all of it still knows where to go.
@@ -184,9 +186,24 @@ Before submitting we attacked our own page: about 90 hostile and ordinary addres
 - Testing: Playwright (Apache-2.0), axe-core (MPL-2.0). Hosting: Cloudflare Workers + D1.
 - Everything else (the Bureau, Mothball, the art, the copy, the sounds, the code) was made during the hackathon window.
 
+## Inspiration
+
+Most broken links aren't mysteries. A letter fell out, two swapped, one key was pressed twice. Real post offices handle that every day without making anyone feel stupid: someone reads the smudged address, fixes it and sends the letter on. We wanted a 404 that does exactly that, with a moth in a postal cap, and that tells the truth with a real 404 status.
+
+**What it does.** Turns a broken URL into a returned letter you fix by hand, then forwards you to the page you meant. Every lost address is franked, printed as a stamp, hung in a museum if it was a near miss, and shown live on a sorting wall to everyone else at the counter. You can even email the Bureau.
+
+**Challenges.** Keeping the status a real 404 while the Worker fills the page on the edge; making a museum of typed addresses that can never store anything private (only near misses of our own pages); and keeping it fast and accessible with a lot of motion (PageSpeed 100/100, axe 0 violations, everything still under reduced motion).
+
+**What's next.** The email letterbox on its own domain, more languages, and a Bureau for other people's sites.
+
+## Walkthrough video
+
+[`docs/media/walkthrough.mp4`](docs/media/walkthrough.mp4) (about a minute, captioned): the counter on the live site, the keyboard-only path, and the real status codes (`/this-does-not-exist` → 404, `/blog/a/b/c` → 404, `/` → 200).
+
 ## AI disclosure
 
-Built with help from Claude Code.
+- **Claude Code** helped write the code, tests and docs.
+- No AI runs on the site.
 
 Made by Harsh Bhanushali.
 
