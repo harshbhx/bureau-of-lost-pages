@@ -4,7 +4,9 @@
 
 **A pocket post office for links that went astray.**
 
-[![Live](https://img.shields.io/badge/live-try%20%2Fprcing-d6336c?style=for-the-badge)](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
+**Live: [404.byharsh.cv](https://404.byharsh.cv)** · broken link to try: [/prcing](https://404.byharsh.cv/prcing)
+
+[![Live](https://img.shields.io/badge/live-404.byharsh.cv-d6336c?style=for-the-badge)](https://404.byharsh.cv/prcing)
 [![haX.baby 404](https://img.shields.io/badge/haX.baby-404%20Hackathon-f4a261?style=for-the-badge)](https://hax.baby/hack404)
 [![World](https://img.shields.io/badge/world-Cute-ffb4c8?style=for-the-badge)](#the-story)
 
@@ -30,10 +32,10 @@ When you type an address that doesn't exist, your letter comes back to the count
 
 ![An airmail envelope addressed to /prcing with a dashed slot for the missing i, stamped FORWARDED, next to Mothball the postal moth at the counter](public/assets/img/og.png)
 
-- **Live:** https://bureau-of-lost-pages.creharsh.workers.dev · try [/prcing](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
+- **Live:** https://404.byharsh.cv · try [/prcing](https://404.byharsh.cv/prcing) (also served at https://404.harshbhx.cv)
 - **A broken link to try:** `/prcing` (also `/abuot`, `/contactt`, `/blog/moth-cair`, `/pr`, `/this-does-not-exist`)
 - Every unknown path returns **HTTP 404** with the post office, including `/404`, `/404.html` and deep paths.
-- **The front door:** [the landing page](https://bureau-of-lost-pages.creharsh.workers.dev/) tells the whole story with the demo, every feature, the stack and all the links, and [the sitemap](https://bureau-of-lost-pages.creharsh.workers.dev/sitemap) lists the 28 pages floor by floor.
+- **The front door:** [the landing page](https://404.byharsh.cv/) tells the whole story with the demo, every feature, the stack and all the links, and [the sitemap](https://404.byharsh.cv/sitemap) lists the 29 pages floor by floor.
 
 ---
 
@@ -51,9 +53,9 @@ The brief asked for "a tiny postal worker with a letter addressed to a page that
 **A post office for the whole world.** The counter isn't one visitor's page; it's a real place everyone is standing in at once:
 
 - **The sorting wall.** Whenever someone, anywhere, lands on a missing page here, a small envelope drops into a pigeonhole behind Mothball for everyone at the counter to see: *Just in: a letter from Germany, sorted in Frankfurt. 37 letters came back today.* (Country and Cloudflare office only, never the address.)
-- **The Dead Letter Office, a 404 museum.** Near misses hang in [a museum](https://bureau-of-lost-pages.creharsh.workers.dev/dead-letters), framed, numbered and labelled by the curator: *Exhibit No. 0012, /abuot: the "u" and "o" swapped places. Forwarded to /about. Seen 7 times, first sorted in Mumbai.* When Mothball forwards your letter, the note adds a P.S.: *your letter now hangs in the Dead Letter Office as Exhibit No. 0012.*
+- **The Dead Letter Office, a 404 museum.** Near misses hang in [a museum](https://404.byharsh.cv/dead-letters), framed, numbered and labelled by the curator: *Exhibit No. 0012, /abuot: the "u" and "o" swapped places. Forwarded to /about. Seen 7 times, first sorted in Mumbai.* When Mothball forwards your letter, the note adds a P.S.: *your letter now hangs in the Dead Letter Office as Exhibit No. 0012.*
 - **A real letterbox.** Email the Bureau with a lost address as the subject and Mothball writes back by email with a returned letter, a forwarding link and a letter number (Cloudflare Email Routing → the same Worker, the same guesser). See `docs/MAIL.md`.
-- **The engine room.** [Every machine behind the counter](https://bureau-of-lost-pages.creharsh.workers.dev/engine-room), each one showing what it is doing for you right now: which data centre sorted your request, how many people are at the counter, what is in the filing cabinets, when the night cleaner last came.
+- **The engine room.** [Every machine behind the counter](https://404.byharsh.cv/engine-room), each one showing what it is doing for you right now: which data centre sorted your request, how many people are at the counter, what is in the filing cabinets, when the night cleaner last came.
 - **Your lost address, issued as a stamp.** Every lost address is printed as its own commemorative postage stamp (colours picked from the address, Mothball in the middle, where it was forwarded), shown beside the 404. *Keep this stamp* saves it as a PNG, or shares it on a phone.
 - **The address bar fixes itself.** As you put letters back, Mothball corrects the address in the browser's own address bar, letter by letter, and the tab title changes to *Forwarded · /pricing*.
 - **Print it** and the counter comes out as a letter you could post.
@@ -116,17 +118,17 @@ npm install
 npm run build-pages                      # pages + sitemap + search from the ledger
 npx wrangler d1 migrations apply bolp-shelf --local
 npm run dev                              # http://localhost:8787/prcing
-npm test                                 # 103 unit tests (guesser, filter, ledger, languages, memory, museum, wall, mail)
+npm test                                 # unit tests (guesser, filter, ledger, languages, memory, museum, wall, mail)
 npx playwright install chromium && npx playwright test   # browser checks: judge-style, red-team, live wall, museum, screenshots, axe
 ```
 
-Deploy: `npx wrangler deploy` (or push to `main`: `.github/workflows/deploy.yml` deploys and then runs `tools/check-404.sh` against the live URL). Check any deployment with `bash tools/check-404.sh https://<host>`.
+Deploy: `npx wrangler deploy`. A fresh account first needs `npx wrangler d1 create bolp-shelf` (put the new `database_id` in `wrangler.toml`) and `npm run db:migrate:remote`. Pushing to `main` also deploys: `.github/workflows/deploy.yml` needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, applies the D1 migrations, deploys and then runs `tools/check-404.sh` against the live URL. Check any deployment with `bash tools/check-404.sh https://<host>`.
 
 ## Accessibility and performance
 
 ### PageSpeed Insights, on the live 404
 
-Desktop report for [`/prcing`](https://bureau-of-lost-pages.creharsh.workers.dev/prcing), run on 29 Nov 2026 with Lighthouse 13.6.0.
+Desktop report for [`/prcing`](https://404.byharsh.cv/prcing), run on 29 Nov 2026 with Lighthouse 13.6.0.
 
 | Performance | Accessibility | Best Practices | SEO | Agentic browsing |
 |:-:|:-:|:-:|:-:|:-:|
@@ -194,7 +196,7 @@ Made by Harsh Bhanushali.
 
 ### Lost something? Ring the bell.
 
-[**Open the post office →**](https://bureau-of-lost-pages.creharsh.workers.dev/prcing)
+[**Open the post office →**](https://404.byharsh.cv/prcing)
 
 <sub>Every unknown address gets a real <b>HTTP 404</b>. Mothball is just very polite about it. 🪽</sub>
 

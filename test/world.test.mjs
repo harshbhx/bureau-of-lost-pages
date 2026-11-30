@@ -89,7 +89,7 @@ test('mail: HTML reply escapes whatever was in the subject', () => {
   assert.ok(!r.html.includes('<b>'));
 });
 
-test('mail: site URL falls back to the workers.dev address', () => {
+test('mail: site URL falls back to the default live address', () => {
   assert.equal(siteUrl({}), DEFAULT_SITE);
   assert.equal(siteUrl({ SITE_URL: 'javascript:alert(1)' }), DEFAULT_SITE);
   assert.equal(siteUrl({ SITE_URL: 'https://lost.harshbhx.cv/' }), 'https://lost.harshbhx.cv');
