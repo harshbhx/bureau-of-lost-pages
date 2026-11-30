@@ -198,7 +198,7 @@ Most broken links aren't mysteries. A letter fell out, two swapped, one key was 
 
 ## Walkthrough video
 
-[`docs/media/walkthrough.mp4`](docs/media/walkthrough.mp4) (1:28, voiced and captioned): the counter on the live site, the keyboard-only path, and the real status codes (`/this-does-not-exist` → 404, `/blog/a/b/c` → 404, `/` → 200).
+[`docs/media/walkthrough.mp4`](docs/media/walkthrough.mp4) (1:29, voiced and captioned): the counter on the live site, the keyboard-only path, and the real status codes (`/this-does-not-exist` → 404, `/blog/a/b/c` → 404, `/` → 200).
 
 ## AI disclosure
 
